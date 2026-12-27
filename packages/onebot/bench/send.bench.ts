@@ -13,12 +13,13 @@
 //
 // Run via:  pnpm -F @snowluma/onebot bench
 //
-// Output is `tinybench` ops/sec. Run before AND after a perf commit.
+// Output is `tinybench` ops/sec from vitest's `bench` fixture. Run before AND
+// after a perf commit.
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bench, describe } from 'vitest';
+import { beforeAll, describe, test } from 'vitest';
 import { parseMessage } from '../src/message-parser';
 import { MessageStore } from '../src/message-store';
 import type { JsonObject } from '@snowluma/common/json';
@@ -75,17 +76,25 @@ const SAMPLE_EVENT: JsonObject = {
 // ─── Benches ───
 
 describe('parseMessage — OneBot input → MessageElement[]', () => {
-    bench('CQ string (text only)', async () => {
-        await parseMessage(CQ_TEXT, false);
+    test('CQ string (text only)', async ({ bench }) => {
+        await bench('CQ string (text only)', async () => {
+            await parseMessage(CQ_TEXT, false);
+        }).run();
     });
-    bench('CQ string (mixed 4 segments)', async () => {
-        await parseMessage(CQ_MIXED, false);
+    test('CQ string (mixed 4 segments)', async ({ bench }) => {
+        await bench('CQ string (mixed 4 segments)', async () => {
+            await parseMessage(CQ_MIXED, false);
+        }).run();
     });
-    bench('segment array (text only)', async () => {
-        await parseMessage(SEGMENTS_TEXT as any, false);
+    test('segment array (text only)', async ({ bench }) => {
+        await bench('segment array (text only)', async () => {
+            await parseMessage(SEGMENTS_TEXT as any, false);
+        }).run();
     });
-    bench('segment array (5 segments)', async () => {
-        await parseMessage(SEGMENTS_MIXED as any, false);
+    test('segment array (5 segments)', async ({ bench }) => {
+        await bench('segment array (5 segments)', async () => {
+            await parseMessage(SEGMENTS_MIXED as any, false);
+        }).run();
     });
 });
 
@@ -95,42 +104,54 @@ describe('messageStore — SQLite writes per send', () => {
     // branch which is a different cost profile.
     let id1 = 100_000;
     let id2 = 200_000;
-    bench('storeMeta', async () => {
-        await store.storeMeta(id1++, META);
+    test('storeMeta', async ({ bench }) => {
+        await bench('storeMeta', async () => {
+            await store.storeMeta(id1++, META);
+        }).run();
     });
-    bench('storeEvent (JSON payload ~250 bytes)', async () => {
-        await store.storeEvent(
-            id2++,
-            true,
-            META.targetId,
-            META.sequence,
-            META.eventName,
-            SAMPLE_EVENT,
-        );
+    test('storeEvent (JSON payload ~250 bytes)', async ({ bench }) => {
+        await bench('storeEvent (JSON payload ~250 bytes)', async () => {
+            await store.storeEvent(
+                id2++,
+                true,
+                META.targetId,
+                META.sequence,
+                META.eventName,
+                SAMPLE_EVENT,
+            );
+        }).run();
     });
 });
 
-describe('messageStore — read paths', async () => {
+describe('messageStore — read paths', () => {
     // Seed a small set of records so findEvent / findMeta have hits.
-    for (let i = 0; i < 100; i++) {
-        await store.storeMeta(500_000 + i, META);
-        await store.storeEvent(
-            600_000 + i,
-            true,
-            META.targetId,
-            META.sequence + i,
-            META.eventName,
-            SAMPLE_EVENT,
-        );
-    }
+    beforeAll(async () => {
+        for (let i = 0; i < 100; i++) {
+            await store.storeMeta(500_000 + i, META);
+            await store.storeEvent(
+                600_000 + i,
+                true,
+                META.targetId,
+                META.sequence + i,
+                META.eventName,
+                SAMPLE_EVENT,
+            );
+        }
+    });
 
-    bench('findMeta (hit)', async () => {
-        await store.findMeta(500_050);
+    test('findMeta (hit)', async ({ bench }) => {
+        await bench('findMeta (hit)', async () => {
+            await store.findMeta(500_050);
+        }).run();
     });
-    bench('findMeta (miss)', async () => {
-        await store.findMeta(9_999_999);
+    test('findMeta (miss)', async ({ bench }) => {
+        await bench('findMeta (miss)', async () => {
+            await store.findMeta(9_999_999);
+        }).run();
     });
-    bench('findEvent (hit, JSON.parse on read)', async () => {
-        await store.findEvent(600_050);
+    test('findEvent (hit, JSON.parse on read)', async ({ bench }) => {
+        await bench('findEvent (hit, JSON.parse on read)', async () => {
+            await store.findEvent(600_050);
+        }).run();
     });
 });

@@ -1,5 +1,5 @@
-// pnpm --filter @snowluma/common exec vitest bench --run bench/logger.bench.ts
-import { bench, describe, vi } from 'vitest';
+// pnpm --filter @snowluma/common bench
+import { describe, test, vi } from 'vitest';
 
 vi.stubEnv('SNOWLUMA_LOG_LEVEL', 'trace');
 vi.stubEnv('SNOWLUMA_LOG_FILE', '0');
@@ -20,21 +20,29 @@ for (let i = 0; i < 5000; i += 1) {
 stdout.mockRestore();
 
 describe('6,000 retained records', () => {
-    bench('recent 30', () => {
-        getRecentLogs(30);
+    test('recent 30', async ({ bench }) => {
+        await bench('recent 30', () => {
+            getRecentLogs(30);
+        }).run();
     });
-    bench('recent 300', () => {
-        getRecentLogs(300);
+    test('recent 300', async ({ bench }) => {
+        await bench('recent 300', () => {
+            getRecentLogs(300);
+        }).run();
     });
-    bench('complete export', () => {
-        getLogSnapshot();
+    test('complete export', async ({ bench }) => {
+        await bench('complete export', () => {
+            getLogSnapshot();
+        }).run();
     });
 });
 
 setLogLevel('info');
 
 describe('file-only debug records with disk disabled', () => {
-    bench('format and route debug', () => {
-        log.debug('packet command=%s bytes=%d', 'Example.Service', 1024);
+    test('format and route debug', async ({ bench }) => {
+        await bench('format and route debug', () => {
+            log.debug('packet command=%s bytes=%d', 'Example.Service', 1024);
+        }).run();
     });
 });

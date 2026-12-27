@@ -23,3 +23,6 @@ mock-home/
 
 # test coverage output
 coverage/
+
+# vitest 5 writes its cache/artifacts here
+.vitest/

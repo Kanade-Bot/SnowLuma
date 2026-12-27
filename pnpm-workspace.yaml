@@ -30,10 +30,6 @@ overrides:
   'proxy-addr@<2.0.8': 2.0.8
   'zod@>=4.0.0 <4.6.6': ^4.6.6
 
-peerDependencyRules:
-  allowedVersions:
-    'eslint-plugin-react-hooks>eslint': '10'
-
 allowBuilds:
   # @snowluma/sqlite loads the tarball's prebuilds directly; never compile at install time.
   '@appthreat/sqlite3': false

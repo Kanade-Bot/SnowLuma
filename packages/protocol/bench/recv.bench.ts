@@ -9,14 +9,14 @@
 //
 // Run via:  pnpm -F @snowluma/protocol bench
 //
-// Output is `tinybench` ops/sec — vitest's built-in `bench()` is just a
-// thin wrapper. Run before AND after a perf commit; the delta is what
-// matters (RoadMap #5 commit messages quote the % shift).
+// Output is `tinybench` ops/sec from vitest's `bench` fixture. Run before AND
+// after a perf commit; the delta is what matters (RoadMap #5 commit
+// messages quote the % shift).
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bench, describe } from 'vitest';
+import { describe, test } from 'vitest';
 import { protobuf_encode } from '@snowluma/proton';
 import type { PacketInfo } from '@snowluma/common/protocol-types';
 import type { PushMsg } from '@snowluma/proto-defs/message';
@@ -171,14 +171,20 @@ const groupJoin = makeGroupJoinPacket();
 
 describe('parseMsgPush — pure decode + dispatch (no SQLite, no emit)', () => {
     const identityPure = makeIdentity();
-    bench('group_message (text only)', () => {
-        parseMsgPush(groupText, identityPure);
+    test('group_message (text only)', async ({ bench }) => {
+        await bench('group_message (text only)', () => {
+            parseMsgPush(groupText, identityPure);
+        }).run();
     });
-    bench('group_message (5 mixed elements)', () => {
-        parseMsgPush(groupMixed, identityPure);
+    test('group_message (5 mixed elements)', async ({ bench }) => {
+        await bench('group_message (5 mixed elements)', () => {
+            parseMsgPush(groupMixed, identityPure);
+        }).run();
     });
-    bench('group_member_join', () => {
-        parseMsgPush(groupJoin, identityPure);
+    test('group_member_join', async ({ bench }) => {
+        await bench('group_member_join', () => {
+            parseMsgPush(groupJoin, identityPure);
+        }).run();
     });
 });
 
@@ -187,13 +193,19 @@ describe('IncomingPacketPipeline.process — full pipeline (with SQLite identity
     const pipelineMixed = makePipeline(makeIdentityWithDb());
     const pipelineJoin = makePipeline(makeIdentityWithDb());
 
-    bench('group_message (text only)', () => {
-        pipelineText.process(groupText);
+    test('group_message (text only)', async ({ bench }) => {
+        await bench('group_message (text only)', () => {
+            pipelineText.process(groupText);
+        }).run();
     });
-    bench('group_message (5 mixed elements)', () => {
-        pipelineMixed.process(groupMixed);
+    test('group_message (5 mixed elements)', async ({ bench }) => {
+        await bench('group_message (5 mixed elements)', () => {
+            pipelineMixed.process(groupMixed);
+        }).run();
     });
-    bench('group_member_join', () => {
-        pipelineJoin.process(groupJoin);
+    test('group_member_join', async ({ bench }) => {
+        await bench('group_member_join', () => {
+            pipelineJoin.process(groupJoin);
+        }).run();
     });
 });

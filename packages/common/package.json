@@ -103,12 +103,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bench": "vitest bench --run"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/semver": "7.8.0",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "5.1.2"
   },
   "dependencies": {
