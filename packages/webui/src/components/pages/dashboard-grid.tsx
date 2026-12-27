@@ -94,7 +94,8 @@ export function DashboardGrid({
                 column: cols,
                 cellHeight: GRID_CELL_HEIGHT,
                 margin: GRID_MARGIN,
-                float: true, // free placement — items stay where dropped (no auto-compact)
+                // Free placement — items stay where dropped (no auto-compact).
+                mode: 'float',
                 disableDrag: !editing,
                 disableResize: !editing,
                 handle: '.grid-drag-handle',
@@ -104,6 +105,11 @@ export function DashboardGrid({
             },
             host,
         );
+
+        if (!grid) {
+            return;
+        }
+
         gridRef.current = grid;
 
         const els: Record<string, HTMLElement> = {};
@@ -112,6 +118,11 @@ export function DashboardGrid({
         for (const b of blocksRef.current) {
             const { minW, minH } = minSizeOf(b.id);
             const itemEl = grid.addWidget({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, minW, minH });
+
+            if (!itemEl) {
+                continue;
+            }
+
             const content = itemEl.querySelector('.grid-stack-item-content') as HTMLElement | null;
 
             if (content) {
