@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useActionFeedback } from '@/contexts/ActionFeedbackContext';
 import type { OneBotConfig, QQInfo } from '@/types';
 import { useApi } from '@/lib/api';
@@ -65,7 +65,12 @@ export function useOneBotInstanceConfig(
     const editRevisionRef = useRef(0);
     const saveGenerationRef = useRef(0);
     const selectedUinRef = useRef(selectedUin);
-    selectedUinRef.current = selectedUin;
+    // Committed-selection ref. save() and the status timer compare against the
+    // selection that is actually on screen, so it is written after commit, not
+    // while rendering.
+    useLayoutEffect(() => {
+        selectedUinRef.current = selectedUin;
+    });
 
     // Publish the derived first selection so the sidebar and later routes retain it.
     useEffect(() => {

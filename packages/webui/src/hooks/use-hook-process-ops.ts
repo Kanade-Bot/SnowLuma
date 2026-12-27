@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useActionFeedback } from '@/contexts/ActionFeedbackContext';
 import { useApi, type ProcessActionResult } from '@/lib/api';
 
@@ -71,7 +71,11 @@ export function useHookProcessOps(
     const inflightRef = useRef<Set<number>>(new Set());
     const bannerTimerRef = useRef<number | null>(null);
     const onAfterOpRef = useRef(opts.onAfterOp);
-    onAfterOpRef.current = opts.onAfterOp;
+    // Latest-callback ref. Written after commit instead of during render, so it
+    // only ever holds a callback from a committed render; `run` reads it post-await.
+    useLayoutEffect(() => {
+        onAfterOpRef.current = opts.onAfterOp;
+    });
 
     useEffect(
         () => () => {

@@ -170,7 +170,13 @@ export const appRouter = createRouter({
     routeTree,
     defaultPreload: 'intent',
     defaultNotFoundComponent: () => <NotFoundPage />,
-    defaultErrorComponent: ({ error, reset }) => <ErrorPage error={error} reset={reset} />,
+    // A route can throw any value, not only an Error; normalise it at the boundary.
+    defaultErrorComponent: ({ error, reset }) => (
+        <ErrorPage
+            error={error instanceof Error ? error : new Error(String(error))}
+            reset={reset}
+        />
+    ),
 });
 
 declare module '@tanstack/react-router' {

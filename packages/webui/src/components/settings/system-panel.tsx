@@ -28,6 +28,15 @@ import { useFlashMessage } from '@/hooks/use-flash-message';
 import { cn, downloadBlob } from '@/lib/utils';
 import type { SystemSettingsResponse } from '@/types';
 
+/** Marks a setting whose value is pinned by an environment variable. */
+function EnvBadge({ overridden }: { overridden: boolean }) {
+    return overridden ? (
+        <Badge variant="secondary" className="ml-2 gap-1 text-micro">
+            <Lock className="h-3 w-3" /> 被环境变量覆盖
+        </Badge>
+    ) : null;
+}
+
 export function SystemPanel() {
     const api = useApi();
     const { runAction } = useActionFeedback();
@@ -281,13 +290,6 @@ export function SystemPanel() {
         );
     }
 
-    const EnvBadge = ({ field }: { field: string }) =>
-        overridden(field) ? (
-            <Badge variant="secondary" className="ml-2 gap-1 text-micro">
-                <Lock className="h-3 w-3" /> 被环境变量覆盖
-            </Badge>
-        ) : null;
-
     return (
         <SkeletonSwap
             ready
@@ -333,7 +335,7 @@ export function SystemPanel() {
                         <div className="flex flex-col gap-1.5">
                             <Label className="flex items-center">
                                 端口
-                                <EnvBadge field="webuiPort" />
+                                <EnvBadge overridden={overridden('webuiPort')} />
                             </Label>
                             <Input
                                 value={port}
@@ -345,7 +347,7 @@ export function SystemPanel() {
                         <div className="flex flex-col gap-1.5">
                             <Label className="flex items-center">
                                 绑定地址
-                                <EnvBadge field="webuiHost" />
+                                <EnvBadge overridden={overridden('webuiHost')} />
                             </Label>
                             <Input
                                 value={host}
@@ -387,7 +389,7 @@ export function SystemPanel() {
                         <div className="flex flex-col gap-1.5">
                             <Label className="flex items-center">
                                 信任代理 (trust-proxy)
-                                <EnvBadge field="trustProxy" />
+                                <EnvBadge overridden={overridden('trustProxy')} />
                             </Label>
                             <Input
                                 value={trustProxy}

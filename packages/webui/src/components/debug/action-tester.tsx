@@ -74,6 +74,8 @@ export function ActionTester({
     const [paramMode, setParamMode] = useState<'form' | 'json'>('form');
     const [rawJson, setRawJson] = useState('{}');
     const [invoking, setInvoking] = useState(false);
+    // Render-time mirror of `streamAbort`: the cancel button must not read the ref.
+    const [streamActive, setStreamActive] = useState(false);
     const [result, setResult] = useState<DebugStreamFrame | { error: string } | null>(null);
     const [frames, setFrames] = useState<DebugStreamFrame[]>([]);
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -174,6 +176,7 @@ export function ActionTester({
         if (isStream) {
             const ac = new AbortController();
             streamAbort.current = ac;
+            setStreamActive(true);
             const taskId = tasks.start({
                 kind: 'stream',
                 label: `${actionName} @ ${uin}`,
@@ -259,6 +262,7 @@ export function ActionTester({
                 );
             } finally {
                 streamAbort.current = null;
+                setStreamActive(false);
                 setInvoking(false);
             }
 
@@ -501,7 +505,7 @@ export function ActionTester({
                         )}
                         {invoking ? '执行中…' : isStream ? '流式执行' : '执行'}
                     </button>
-                    {invoking && isStream && streamAbort.current && (
+                    {invoking && isStream && streamActive && (
                         <button
                             type="button"
                             onClick={() => streamAbort.current?.abort()}

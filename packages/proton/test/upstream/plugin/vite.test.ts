@@ -9,6 +9,10 @@ import { writeFileSync } from 'node:fs';
 
 const schema = 'interface Msg { value: pb<1,uint_32>; }';
 
+/** The module metadata Vite hands every `transform` call; the plugin ignores it. */
+const transformOptions = (id: string) =>
+    ({ moduleType: 'ts', rawId: id, attributes: {}, phase: 'evaluation' }) as const;
+
 describe('plugin entry', () => {
     it('watches type-only dependencies and rebuilds importers after schema changes', async () => {
         await withProject(
@@ -23,7 +27,9 @@ describe('plugin entry', () => {
                 const file = join(directory, 'entry.ts').replaceAll('\\', '/');
                 const message = join(directory, 'message.ts').replaceAll('\\', '/');
                 const source = `${imports} import type { Msg } from './message'; protobuf_encode<Msg>({value:7});`;
-                const initial = transform.call(context, source, file) as { code: string };
+                const initial = transform.call(context, source, file, transformOptions(file)) as {
+                    code: string;
+                };
                 expect(initial.code).toContain('buf[offset++] = 8;');
                 expect(dependencies).toContain(message);
                 writeFileSync(message, 'export interface Msg { value: pb<2, uint_32>; }');
@@ -44,7 +50,9 @@ describe('plugin entry', () => {
                         } as any,
                     ),
                 ).toEqual([module]);
-                const updated = transform.call(context, source, file) as { code: string };
+                const updated = transform.call(context, source, file, transformOptions(file)) as {
+                    code: string;
+                };
                 expect(updated.code).toContain('buf[offset++] = 16;');
             },
         );
@@ -58,6 +66,7 @@ describe('plugin entry', () => {
             {} as any,
             `import {protobuf_encode as encode} from '${packageName}'; ${schema} encode<Msg>({value:7});`,
             'entry.ts',
+            transformOptions('entry.ts'),
         ) as { code: string };
         expect(result.code).toContain('protobuf_encode_Msg({value:7})');
     });
@@ -68,7 +77,7 @@ describe('plugin entry', () => {
         const transform = typeof hook === 'function' ? hook : hook.handler;
 
         for (const file of ['entry.js', 'schema.d.ts', 'schema.d.mts']) {
-            expect(transform.call({} as any, schema, file)).toBeNull();
+            expect(transform.call({} as any, schema, file, transformOptions(file))).toBeNull();
         }
 
         expect(new ProtobufCompiler().compile(schema, 'schema.ts')).toBeNull();
