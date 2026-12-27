@@ -5,5 +5,9 @@
 # already matches the stock image), so copying them is a no-op by content.
 FROM crpi-hkcfo9fwtwggvd1v.cn-hangzhou.personal.cr.aliyuncs.com/cola-devuse/snowluma:latest
 
+# The client bundle names its assets by content hash, so overlaying a new build
+# would leave the previous runtime's stale chunks behind. Drop it first.
+RUN rm -rf /app/runtime/client
+
 # Match the stock runtime ownership (uid/gid 1000 = "snowluma" in the image).
 COPY --chown=1000:1000 dist/ /app/runtime/
