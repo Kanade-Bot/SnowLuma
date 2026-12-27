@@ -31,10 +31,16 @@ export default function protobufVitePlugin(): Plugin {
             invalidate();
         },
 
+        // Only first-party sources carry codec call sites; dependencies are never
+        // transformed or followed (see SourceContext.module).
         transform(code, id) {
             const cleanId = id.split('?')[0];
 
-            if (!/\.[cm]?tsx?$/.test(cleanId) || /\.d\.[cm]?ts$/.test(cleanId)) {
+            if (
+                /(^|[/\\])node_modules[/\\]/.test(cleanId) ||
+                !/\.[cm]?tsx?$/.test(cleanId) ||
+                /\.d\.[cm]?ts$/.test(cleanId)
+            ) {
                 return null;
             }
 

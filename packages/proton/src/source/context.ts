@@ -32,6 +32,14 @@ export function runtimeImportName(node: ts.Declaration): string | undefined {
 const extensions = ['.ts', '.tsx', '.mts', '.cts', '/index.ts', '/index.tsx'];
 export const normalizePath = (path: string): string => resolve(path).replace(/\\/g, '/');
 
+/**
+ * Installed packages may export schema types, which are followed, but their code is
+ * opaque to call analysis. Workspace packages resolve to their real source paths and
+ * are therefore never "installed" here.
+ */
+const isInstalled = (source: ts.SourceFile): boolean =>
+    /(^|[/\\])node_modules[/\\]/.test(source.fileName);
+
 /** One parse per source revision, shared by schema and generic-call analysis. */
 export class SourceContext {
     readonly files = new Map<string, ts.SourceFile>();
@@ -202,7 +210,9 @@ export class SourceContext {
                 (declaration.moduleSpecifier as ts.StringLiteral).text,
                 left.source,
             );
-            return imported ? this.exported(right.text, imported, new Set(), typeOnly) : undefined;
+            return imported && (typeOnly || !isInstalled(imported))
+                ? this.exported(right.text, imported, new Set(), typeOnly)
+                : undefined;
         }
 
         if (
@@ -309,7 +319,7 @@ export class SourceContext {
                 source,
             );
 
-            if (imported) {
+            if (imported && (typeOnly || !isInstalled(imported))) {
                 return this.exported(
                     (node.propertyName ?? node.name).text,
                     imported,
@@ -323,7 +333,7 @@ export class SourceContext {
                 source,
             );
 
-            if (imported) {
+            if (imported && (typeOnly || !isInstalled(imported))) {
                 return this.exported('default', imported, seen, typeOnly);
             }
         }
@@ -337,6 +347,13 @@ export class SourceContext {
         seen = new Set<ts.Node>(),
         typeOnly = false,
     ): DeclarationRef | undefined {
+        // Values imported from installed packages are opaque: analysing dependency code
+        // produces false receiver diagnostics (vitest 5's chunks) and can never find a
+        // codec call site.
+        if (!typeOnly && isInstalled(source)) {
+            return;
+        }
+
         const local = this.declarations(source, typeOnly).get(name);
 
         if (local) {
