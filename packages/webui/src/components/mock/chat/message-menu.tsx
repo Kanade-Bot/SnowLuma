@@ -6,7 +6,7 @@ import {
     Hand,
     MessageSquareReply,
     Quote,
-    SmilePlus,
+    FaceSlightlySmilingPlus,
     Star,
     Undo2,
 } from 'lucide-react';
@@ -255,7 +255,7 @@ export function MessageMenu({
         item(
             'react',
             '表情回应…',
-            SmilePlus,
+            FaceSlightlySmilingPlus,
             !isGroup ? GROUP_ONLY : noIdentity ? NO_IDENTITY : undefined,
         ),
         item(

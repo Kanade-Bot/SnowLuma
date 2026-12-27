@@ -7,7 +7,7 @@ import { useState } from 'react';
 import {
     AtSign,
     ChevronDown,
-    Code2,
+    CodeXml,
     FileText,
     Film,
     Forward,
@@ -17,9 +17,9 @@ import {
     Mic,
     Plus,
     Quote,
-    Smile,
+    FaceSlightlySmiling,
     Sticker,
-    Trash2,
+    Trash,
     Type,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -130,7 +130,7 @@ const COMMON: { k: SegBody['k']; label: string; icon: React.ReactNode }[] = [
     { k: 'text', label: '文本', icon: <Type className="h-4 w-4" /> },
     { k: 'at', label: '@', icon: <AtSign className="h-4 w-4" /> },
     { k: 'image', label: '图片', icon: <ImageIcon className="h-4 w-4" /> },
-    { k: 'face', label: '表情', icon: <Smile className="h-4 w-4" /> },
+    { k: 'face', label: '表情', icon: <FaceSlightlySmiling className="h-4 w-4" /> },
     { k: 'reply', label: '回复', icon: <Quote className="h-4 w-4" /> },
     { k: 'record', label: '语音', icon: <Mic className="h-4 w-4" /> },
     { k: 'video', label: '视频', icon: <Film className="h-4 w-4" /> },
@@ -139,9 +139,9 @@ const ADVANCED: { k: SegBody['k']; label: string; icon: React.ReactNode }[] = [
     { k: 'file', label: '文件', icon: <FileText className="h-4 w-4" /> },
     { k: 'mface', label: '商城表情', icon: <Sticker className="h-4 w-4" /> },
     { k: 'poke', label: '戳一戳', icon: <Hand className="h-4 w-4" /> },
-    { k: 'json', label: 'JSON 卡片', icon: <Code2 className="h-4 w-4" /> },
-    { k: 'xml', label: 'XML 卡片', icon: <Code2 className="h-4 w-4" /> },
-    { k: 'markdown', label: 'Markdown', icon: <Code2 className="h-4 w-4" /> },
+    { k: 'json', label: 'JSON 卡片', icon: <CodeXml className="h-4 w-4" /> },
+    { k: 'xml', label: 'XML 卡片', icon: <CodeXml className="h-4 w-4" /> },
+    { k: 'markdown', label: 'Markdown', icon: <CodeXml className="h-4 w-4" /> },
     { k: 'node', label: '合并转发节点', icon: <Forward className="h-4 w-4" /> },
 ];
 
@@ -347,7 +347,7 @@ export function MessageBuilder({
                                 className="rounded p-0.5 text-muted-foreground hover:text-destructive"
                                 title="删除"
                             >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash className="h-3.5 w-3.5" />
                             </button>
                         </div>
                     </div>

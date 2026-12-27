@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { DEFAULT_WEBHOOK_BODY } from '@snowluma/common/notification-templates';
-import { Bell, Loader2, Pencil, Plus, Send, Trash2 } from 'lucide-react';
+import { Bell, LoaderCircle, Pencil, Plus, Send, Trash } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
@@ -402,7 +402,7 @@ function ChannelCard({ channel, testing, onToggle, onTest, onEdit, onDelete }: C
                     className="text-muted-foreground hover:text-foreground"
                 >
                     {testing ? (
-                        <Loader2 className="size-4 animate-spin" />
+                        <LoaderCircle className="size-4 animate-spin" />
                     ) : (
                         <Send className="optical-forward size-4" />
                     )}
@@ -423,7 +423,7 @@ function ChannelCard({ channel, testing, onToggle, onTest, onEdit, onDelete }: C
                     aria-label="删除"
                     className="text-muted-foreground hover:text-destructive"
                 >
-                    <Trash2 className="size-4" />
+                    <Trash className="size-4" />
                 </Button>
             </div>
         </motion.div>

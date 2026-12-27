@@ -5,7 +5,7 @@ import {
     Pencil,
     Plus,
     Send,
-    Trash2,
+    Trash,
     UserPlus,
     VolumeX,
     X,
@@ -419,7 +419,7 @@ export function GroupCard({ group, users, botUin, store }: GroupCardProps) {
                             setDisbanding(true);
                         }}
                     >
-                        <Trash2 className="size-4" />
+                        <Trash className="size-4" />
                     </Button>
                 </div>
             </div>
@@ -611,7 +611,7 @@ export function GroupCard({ group, users, botUin, store }: GroupCardProps) {
                                                     className="text-muted-foreground hover:text-destructive"
                                                     onClick={() => askRemoval(member, 'kick')}
                                                 >
-                                                    <Trash2 className="size-4" />
+                                                    <Trash className="size-4" />
                                                 </Button>
                                             </div>
                                         </td>

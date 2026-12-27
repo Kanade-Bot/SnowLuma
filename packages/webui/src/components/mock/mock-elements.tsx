@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FileText, ImageOff, Link2Off, Music } from 'lucide-react';
+import { FileText, ImageOff, LinkHorizontalOff, EighthNotes } from 'lucide-react';
 import { Markdown } from '@/lib/markdown';
 import { elementMediaReference, type MessageElement } from '@/lib/api/mock-element';
 import { mockMediaSrc } from '@/lib/api/mock-types';
@@ -150,7 +150,7 @@ function MockElement({
             const src = mockMediaSrc(elementMediaReference(element));
             return (
                 <MediaChip
-                    icon={<Music className="size-4" />}
+                    icon={<EighthNotes className="size-4" />}
                     title={string_(element, 'fileName') || '语音'}
                     subtitle="QQ 语音通常为 silk 编码，浏览器无法播放"
                     href={src}
@@ -168,7 +168,7 @@ function MockElement({
 
             return missing ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Link2Off className="size-4" />
+                    <LinkHorizontalOff className="size-4" />
                     视频文件已丢失
                 </span>
             ) : (

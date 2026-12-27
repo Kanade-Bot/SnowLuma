@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Cpu, Loader2, RefreshCw, Unplug } from 'lucide-react';
+import { CircleExclamationPoint, Cpu, LoaderCircle, RefreshCw, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -139,7 +139,7 @@ export function ProcessesPage() {
                             animate={{ opacity: 1, y: 0 }}
                             className="mb-3 flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-primary"
                         >
-                            <Loader2 className="size-3.5 shrink-0 animate-spin" />
+                            <LoaderCircle className="size-3.5 shrink-0 animate-spin" />
                             {processActionStatus}
                         </motion.div>
                     )}
@@ -168,7 +168,10 @@ export function ProcessesPage() {
                                     role="alert"
                                     className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 py-16 text-destructive"
                                 >
-                                    <AlertCircle className="size-8 opacity-70" strokeWidth={1.5} />
+                                    <CircleExclamationPoint
+                                        className="size-8 opacity-70"
+                                        strokeWidth={1.5}
+                                    />
                                     <p className="text-sm">{resources.processList.error}</p>
                                     <Button variant="outline" size="sm" onClick={refreshProcesses}>
                                         <RefreshCw className="size-3.5" /> 重试
@@ -240,7 +243,7 @@ export function ProcessesPage() {
                                                             )}
                                                         >
                                                             {proc.status === 'error' ? (
-                                                                <AlertCircle className="size-5" />
+                                                                <CircleExclamationPoint className="size-5" />
                                                             ) : (
                                                                 <Cpu className="size-5" />
                                                             )}
@@ -294,7 +297,7 @@ export function ProcessesPage() {
                                                             className="size-8 text-muted-foreground hover:text-foreground"
                                                         >
                                                             {refreshing ? (
-                                                                <Loader2 className="size-3.5 animate-spin" />
+                                                                <LoaderCircle className="size-3.5 animate-spin" />
                                                             ) : (
                                                                 <RefreshCw className="size-3.5" />
                                                             )}
@@ -318,7 +321,7 @@ export function ProcessesPage() {
                                                         )}
                                                     >
                                                         {(loading || unloading) && (
-                                                            <Loader2 className="size-3.5 animate-spin" />
+                                                            <LoaderCircle className="size-3.5 animate-spin" />
                                                         )}
                                                         {!loading && !unloading && canUnload && (
                                                             <Unplug className="size-3.5" />

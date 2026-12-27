@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, Compass, Home, RotateCw } from 'lucide-react';
+import { TriangleExclamationPoint, Compass, House, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type Tone = 'primary' | 'destructive';
@@ -63,7 +63,7 @@ export function NotFoundPage() {
             description="你访问的地址没有对应的页面，可能链接已失效或输入有误。"
         >
             <Button onClick={() => window.location.assign('/')}>
-                <Home className="size-4" /> 返回首页
+                <House className="size-4" /> 返回首页
             </Button>
         </StatusShell>
     );
@@ -75,7 +75,9 @@ export function ErrorPage({ error, reset }: { error?: Error; reset?: () => void 
     return (
         <StatusShell
             tone="destructive"
-            icon={<AlertTriangle className="size-7 text-destructive" strokeWidth={1.75} />}
+            icon={
+                <TriangleExclamationPoint className="size-7 text-destructive" strokeWidth={1.75} />
+            }
             title="页面出错了"
             description="渲染该页面时发生了意外错误。可以重试，或返回首页继续操作。"
         >
@@ -85,7 +87,7 @@ export function ErrorPage({ error, reset }: { error?: Error; reset?: () => void 
                 </Button>
             )}
             <Button onClick={() => window.location.assign('/')}>
-                <Home className="size-4" /> 返回首页
+                <House className="size-4" /> 返回首页
             </Button>
             {message && (
                 <pre className="mt-3 max-h-32 w-full overflow-auto rounded-md border bg-muted/40 px-3 py-2 text-left text-meta leading-relaxed text-muted-foreground whitespace-pre-wrap">

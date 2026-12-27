@@ -5,7 +5,7 @@
 // feed that path to the action). Upload progress flows through the app-level
 // task registry so it survives tab switches.
 import { useId, useState } from 'react';
-import { FileUp, Link2, Loader2, ServerCog, X } from 'lucide-react';
+import { FileUp, LinkHorizontal, LoaderCircle, ServerCog, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useApi } from '@/lib/api';
 import { useDebugTasks } from '@/contexts/DebugTaskContext';
@@ -107,7 +107,7 @@ export function FileSource({
                 <Seg
                     active={mode === 'url'}
                     onClick={() => setMode('url')}
-                    icon={<Link2 className="h-3.5 w-3.5" />}
+                    icon={<LinkHorizontal className="h-3.5 w-3.5" />}
                     label="URL"
                 />
                 <Seg
@@ -182,7 +182,7 @@ export function FileSource({
                     >
                         {uploading ? (
                             <>
-                                <Loader2 className="h-4 w-4 animate-spin" /> 上传中…
+                                <LoaderCircle className="h-4 w-4 animate-spin" /> 上传中…
                             </>
                         ) : (
                             <>
@@ -203,6 +203,7 @@ export function FileSource({
                             </code>
                             <button
                                 type="button"
+                                aria-label="清除已选文件"
                                 onClick={() => {
                                     onChange('');
                                     setUploadName(null);

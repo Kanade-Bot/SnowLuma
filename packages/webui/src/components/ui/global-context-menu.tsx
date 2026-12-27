@@ -5,10 +5,10 @@ import {
     Copy,
     ExternalLink,
     Image as ImageIcon,
-    Link2,
+    LinkHorizontal,
     RefreshCw,
     Scissors,
-    TextSelect,
+    SquareDashedText,
     type LucideIcon,
 } from 'lucide-react';
 import { ContextMenuSurface } from '@/components/interior/context-menu';
@@ -280,7 +280,7 @@ function buildActionGroups(snapshot: ContextSnapshot): MenuAction[][] {
             {
                 id: 'copy-link',
                 label: '复制链接地址',
-                icon: Link2,
+                icon: LinkHorizontal,
                 run: () => writeClipboard(href),
             },
         );
@@ -343,7 +343,7 @@ function buildActionGroups(snapshot: ContextSnapshot): MenuAction[][] {
             {
                 id: 'select-all',
                 label: '全选',
-                icon: TextSelect,
+                icon: SquareDashedText,
                 shortcut: platformShortcut('A'),
                 run: () => selectEditorContents(snapshot.editor!),
             },
@@ -378,7 +378,7 @@ function buildActionGroups(snapshot: ContextSnapshot): MenuAction[][] {
         {
             id: 'copy-page-url',
             label: '复制当前页面地址',
-            icon: Link2,
+            icon: LinkHorizontal,
             run: () => writeClipboard(window.location.href),
         },
     ]);

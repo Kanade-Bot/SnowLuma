@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, TriangleAlert } from 'lucide-react';
+import { Search, TriangleExclamationPoint } from 'lucide-react';
 import { SegmentedControl } from '@/components/interior/segmented-control';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
@@ -161,7 +161,7 @@ function ConversationRow({
                                 className="inline-flex shrink-0 items-center gap-0.5 text-micro text-warning-foreground"
                                 title="bot 不在该群中，以虚拟用户身份发送的消息不会送达"
                             >
-                                <TriangleAlert className="size-3" aria-hidden="true" />
+                                <TriangleExclamationPoint className="size-3" aria-hidden="true" />
                                 bot 不在群
                             </span>
                         )}

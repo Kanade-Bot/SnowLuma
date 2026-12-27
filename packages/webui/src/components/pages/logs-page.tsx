@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
     ArrowDownToLine,
     Download,
-    Filter,
+    Funnel,
     Highlighter,
     Inbox,
     Pause,
@@ -14,9 +14,9 @@ import {
     Search,
     SearchX,
     SlidersHorizontal,
-    Trash2,
-    TriangleAlert,
-    WrapText,
+    Trash,
+    TriangleExclamationPoint,
+    TextWrap,
     X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -666,7 +666,7 @@ export function LogsPage() {
                                 })
                             }
                         >
-                            <WrapText />
+                            <TextWrap />
                         </ToolButton>
                         <ToolButton
                             label="显示选项"
@@ -697,7 +697,7 @@ export function LogsPage() {
                         <ArrowDownToLine />
                     </ToolButton>
                     <ToolButton label="清空视图" danger onClick={() => setConfirmClear(true)}>
-                        <Trash2 />
+                        <Trash />
                     </ToolButton>
                 </div>
             </CardHeader>
@@ -705,7 +705,7 @@ export function LogsPage() {
             {serverLevel === 'trace' && (
                 <div className="mx-5 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-destructive">
                     <div className="flex min-w-0 items-center gap-2">
-                        <TriangleAlert className="size-4 shrink-0" />
+                        <TriangleExclamationPoint className="size-4 shrink-0" />
                         <span className="text-xs font-semibold">
                             TRACE 已开启：正在记录大量、可能未经脱敏的数据
                         </span>
@@ -724,7 +724,7 @@ export function LogsPage() {
 
             {/* ── Level filter (segmented, always visible) ────────────── */}
             <div className="flex items-center gap-2 px-5 pb-3">
-                <Filter
+                <Funnel
                     className={cn(
                         'size-3.5 shrink-0',
                         levelsFiltered ? 'text-primary' : 'text-muted-foreground/60',
@@ -1035,7 +1035,7 @@ export function LogsPage() {
                                             role="alert"
                                             className="flex min-h-60 flex-col items-center justify-center gap-3 px-4 py-10 text-center font-sans text-destructive"
                                         >
-                                            <TriangleAlert className="size-9 opacity-70" />
+                                            <TriangleExclamationPoint className="size-9 opacity-70" />
                                             <span className="text-sm">{logsError}</span>
                                             <Button
                                                 variant="outline"

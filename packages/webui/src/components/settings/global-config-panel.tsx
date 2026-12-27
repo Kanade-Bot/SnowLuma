@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, KeyRound, Music, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import {
+    TriangleExclamationPoint,
+    KeyRound,
+    EighthNotes,
+    Plus,
+    RefreshCw,
+    Trash,
+} from 'lucide-react';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -119,7 +126,7 @@ export function GlobalConfigPanel() {
             >
                 {!loading ? (
                     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-16 text-muted-foreground">
-                        <AlertTriangle className="size-8 opacity-40" strokeWidth={1.5} />
+                        <TriangleExclamationPoint className="size-8 opacity-40" strokeWidth={1.5} />
                         <p className="text-sm">加载全局配置失败</p>
                         <Button variant="outline" size="sm" onClick={() => void load()}>
                             <RefreshCw className="size-3.5" /> 重试
@@ -207,7 +214,7 @@ export function GlobalConfigPanel() {
                                                     )
                                                 }
                                             >
-                                                <Trash2 className="size-4" />
+                                                <Trash className="size-4" />
                                             </Button>
                                         </div>
                                     );
@@ -247,7 +254,7 @@ export function GlobalConfigPanel() {
                 {/* music sign URL */}
                 <div className="flex flex-col gap-4 rounded-xl border bg-card/40 p-4">
                     <div className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                        <Music className="mt-0.5 size-3.5 shrink-0" />
+                        <EighthNotes className="mt-0.5 size-3.5 shrink-0" />
                         <p>音乐分享卡片的签名服务，对所有账号统一生效。留空则使用内置默认服务。</p>
                     </div>
                     <div className="flex flex-col gap-1.5 border-t pt-3">

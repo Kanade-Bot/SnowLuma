@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import {
     Activity,
-    AlertTriangle,
+    TriangleExclamationPoint,
     Clock3,
     Database,
     FileClock,
     HardDrive,
     Image,
-    Loader2,
+    LoaderCircle,
     Lock,
     MessageSquare,
     RefreshCw,
     Save,
-    SmilePlus,
-    Trash2,
+    FaceSlightlySmilingPlus,
+    Trash,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -68,7 +68,7 @@ const CATEGORY_INFO: Record<
     reactions: {
         label: '表情回应',
         description: '群消息表情回应记录',
-        icon: SmilePlus,
+        icon: FaceSlightlySmilingPlus,
         bytes: 'reactionsBytes',
     },
 };
@@ -371,7 +371,7 @@ export function StoragePanel() {
                             </div>
                             {snapshot.logs.lastError && (
                                 <div className="mt-3 flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                                    <TriangleExclamationPoint className="mt-0.5 size-3.5 shrink-0" />
                                     <span className="break-words">{snapshot.logs.lastError}</span>
                                 </div>
                             )}
@@ -465,7 +465,7 @@ export function StoragePanel() {
                                 }
                             >
                                 {saving ? (
-                                    <Loader2 className="size-4 animate-spin" />
+                                    <LoaderCircle className="size-4 animate-spin" />
                                 ) : (
                                     <Save className="size-4" />
                                 )}
@@ -478,7 +478,7 @@ export function StoragePanel() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-sm">
-                            <Trash2 className="size-4" />
+                            <Trash className="size-4" />
                             全局数据清理
                         </CardTitle>
                         <CardDescription>
@@ -697,7 +697,11 @@ function CleanupRow({
                 disabled={disabled}
                 className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
             >
-                {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                {busy ? (
+                    <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                    <Trash className="size-4" />
+                )}
                 清理
             </Button>
         </div>
@@ -771,9 +775,9 @@ function AccountStorageCard({
                                     className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                 >
                                     {operation === key ? (
-                                        <Loader2 className="size-4 animate-spin" />
+                                        <LoaderCircle className="size-4 animate-spin" />
                                     ) : (
-                                        <Trash2 className="size-4" />
+                                        <Trash className="size-4" />
                                     )}
                                     清理
                                 </Button>

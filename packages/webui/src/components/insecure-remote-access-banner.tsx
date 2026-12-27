@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { TriangleExclamationPoint, X } from 'lucide-react';
 import { shouldWarnAboutInsecureRemoteAccess } from '@/lib/transport-security';
 
 const DISMISS_KEY = 'snowluma.insecure-remote-access.dismissed.v1';
@@ -43,7 +43,7 @@ export function InsecureRemoteAccessBanner() {
             role="alert"
             className="sticky top-0 z-[100] flex items-center justify-center gap-3 border-b border-amber-500/35 bg-amber-100 px-4 py-2.5 text-sm text-amber-950 shadow-sm dark:bg-amber-950 dark:text-amber-100"
         >
-            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+            <TriangleExclamationPoint className="size-4 shrink-0" aria-hidden="true" />
             <p className="max-w-4xl leading-relaxed">
                 当前页面通过远程 HTTP 访问，登录凭据和操作内容可能被同网络设备读取；请在设置中启用
                 HTTPS，或通过受信任的 HTTPS 反向代理访问。

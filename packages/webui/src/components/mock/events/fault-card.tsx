@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, Play, Trash2 } from 'lucide-react';
+import { Pencil, Play, Trash } from 'lucide-react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -131,7 +131,7 @@ export function FaultRuleCard({ rule, onSync, onEdit, onRemove }: FaultRuleCardP
                                 setConfirming(true);
                             }}
                         >
-                            <Trash2 className="size-4" />
+                            <Trash className="size-4" />
                         </Button>
                     )}
                 </div>

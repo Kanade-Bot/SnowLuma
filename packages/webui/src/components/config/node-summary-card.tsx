@@ -4,7 +4,7 @@
 // the dialog — there are no live-typed inputs here.
 
 import { motion } from 'motion/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ToggleSwitch } from '@/components/ui/toggle-switch';
@@ -133,7 +133,7 @@ export function NodeSummaryCard<T extends AdapterCommon>({
                     aria-label="删除"
                     className="text-muted-foreground hover:text-destructive"
                 >
-                    <Trash2 className="size-4" />
+                    <Trash className="size-4" />
                 </Button>
             </div>
         </motion.div>

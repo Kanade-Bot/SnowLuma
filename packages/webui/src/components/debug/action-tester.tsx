@@ -8,14 +8,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import {
-    AlertTriangle,
+    TriangleExclamationPoint,
     FlaskConical,
-    History,
-    Loader2,
+    RotateCcwClock,
+    LoaderCircle,
     Play,
     RotateCcw,
     ShieldCheck,
-    Trash2,
+    Trash,
     Zap,
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
@@ -339,7 +339,7 @@ export function ActionTester({
                         onClick={() => setShowHistory((v) => !v)}
                         className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
-                        <History className="h-3.5 w-3.5" /> 历史{' '}
+                        <RotateCcwClock className="h-3.5 w-3.5" /> 历史{' '}
                         {history.length > 0 && (
                             <span className="tabular-nums">{history.length}</span>
                         )}
@@ -347,7 +347,7 @@ export function ActionTester({
                 </div>
 
                 <div className="flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-[12px] leading-relaxed text-amber-700 dark:text-amber-300">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <TriangleExclamationPoint className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>
                         调用会<strong className="font-semibold">真实生效</strong>(真发消息 /
                         真踢人等),请谨慎。
@@ -391,7 +391,7 @@ export function ActionTester({
                             </span>
                         ) : (
                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/12 px-2 py-0.5 text-sm font-semibold text-amber-700 dark:text-amber-300">
-                                <AlertTriangle className="h-3.5 w-3.5" /> 有副作用
+                                <TriangleExclamationPoint className="h-3.5 w-3.5" /> 有副作用
                             </span>
                         )}
                         {isStream && (
@@ -497,7 +497,7 @@ export function ActionTester({
                         className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-medium text-primary-foreground shadow-sm transition-[background-color,opacity,scale] duration-150 ease-out hover:bg-primary/90 active:not-disabled:scale-[0.96] motion-reduce:active:scale-100 disabled:opacity-50"
                     >
                         {invoking ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <LoaderCircle className="h-4 w-4 animate-spin" />
                         ) : isStream ? (
                             <Zap className="h-4 w-4" />
                         ) : (
@@ -537,7 +537,7 @@ export function ActionTester({
                                     }}
                                     className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
                                 >
-                                    <Trash2 className="h-3.5 w-3.5" /> 清空
+                                    <Trash className="h-3.5 w-3.5" /> 清空
                                 </button>
                             )}
                         </div>

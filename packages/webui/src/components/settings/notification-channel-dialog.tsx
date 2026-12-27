@@ -8,7 +8,7 @@ import {
     DEFAULT_EMAIL_BODY,
     DEFAULT_EMAIL_SUBJECT,
 } from '@snowluma/common/notification-templates';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash } from 'lucide-react';
 import { Modal } from '@/components/interior/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -345,7 +345,7 @@ export function NotificationChannelDialog(props: NotificationChannelDialogProps)
                                             }}
                                             className="shrink-0 text-muted-foreground hover:text-foreground"
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <Trash className="size-3.5" />
                                         </Button>
                                     </div>
                                 ))}

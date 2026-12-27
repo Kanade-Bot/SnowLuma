@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { TriangleExclamationPoint } from 'lucide-react';
 import { Modal } from '@/components/interior/modal';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,7 +48,7 @@ export function LowIntegrityWarning({ lowIntegrity }: { lowIntegrity: boolean })
             onClose={() => dismiss('session')}
             title={
                 <span className="flex items-center gap-2">
-                    <AlertTriangle className="size-5 text-warning" />
+                    <TriangleExclamationPoint className="size-5 text-warning" />
                     Node 完整性过低
                 </span>
             }

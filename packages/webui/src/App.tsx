@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RouterProvider } from '@tanstack/react-router';
-import { AlertTriangle, LogOut, RefreshCw } from 'lucide-react';
+import { TriangleExclamationPoint, LogOut, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -352,7 +352,7 @@ function AgreementLoadFailure({
                 <CardContent className="p-7 sm:p-9">
                     <div className="flex items-start gap-3">
                         <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-                            <AlertTriangle className="size-5" />
+                            <TriangleExclamationPoint className="size-5" />
                         </div>
                         <div className="min-w-0">
                             <h1 className="text-base font-semibold">协议状态加载失败</h1>

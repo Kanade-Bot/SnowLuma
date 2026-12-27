@@ -1,4 +1,4 @@
-import { CircleAlert, Copy } from 'lucide-react';
+import { CircleExclamationPoint, Copy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlashMessage, type FlashMessage } from '@/hooks/use-flash-message';
@@ -15,7 +15,7 @@ export function InlineError({ error, className }: { error: string | null; classN
             role="alert"
             className={cn('flex items-start gap-1.5 text-xs text-destructive', className)}
         >
-            <CircleAlert className="mt-px size-3.5 shrink-0" />
+            <CircleExclamationPoint className="mt-px size-3.5 shrink-0" />
             <span className="min-w-0 break-words">{error}</span>
         </p>
     );

@@ -15,7 +15,7 @@ import {
     Play,
     RadioTower,
     Search,
-    Trash2,
+    Trash,
     X,
 } from 'lucide-react';
 import { JsonTree } from '@/components/ui/json-tree';
@@ -358,7 +358,7 @@ export function LiveActivity({ initialConversation }: { initialConversation?: st
                         <Download className="h-4 w-4" />
                     </IconBtn>
                     <IconBtn onClick={() => setRows([])} title="清空">
-                        <Trash2 className="h-4 w-4" />
+                        <Trash className="h-4 w-4" />
                     </IconBtn>
                 </div>
             </div>

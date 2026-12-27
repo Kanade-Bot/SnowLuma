@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus, Send, Sparkles, Trash2, UserMinus, UserPlus } from 'lucide-react';
+import { Pencil, Plus, Send, Sparkles, Trash, UserMinus, UserPlus } from 'lucide-react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -350,7 +350,7 @@ export function UsersSection({ world, store }: UsersSectionProps) {
                                                                 setPendingDelete(user);
                                                             }}
                                                         >
-                                                            <Trash2 className="size-4" />
+                                                            <Trash className="size-4" />
                                                         </Button>
                                                     )}
                                                 </div>

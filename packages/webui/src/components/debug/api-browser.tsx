@@ -5,7 +5,7 @@
 // is the live catalog.
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, ChevronRight, PlayCircle, Search, ShieldCheck, Zap } from 'lucide-react';
+import { BookOpen, ChevronRight, CirclePlay, Search, ShieldCheck, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { DebugActionDoc } from '@/types';
 
@@ -109,7 +109,7 @@ function ActionRow({ doc, onTry }: { doc: DebugActionDoc; onTry: (name: string) 
                             onClick={() => onTry(doc.name)}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15"
                         >
-                            <PlayCircle className="h-3.5 w-3.5" /> 试一下
+                            <CirclePlay className="h-3.5 w-3.5" /> 试一下
                         </button>
                     </div>
                 </div>

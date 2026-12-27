@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Loader2, RefreshCw } from 'lucide-react';
+import { Download, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { useActionFeedback } from '@/contexts/ActionFeedbackContext';
@@ -125,7 +125,7 @@ export function UpdateInstaller({ version }: { version: string | null }) {
             )}
             {status?.phase === 'downloading' && (
                 <p className="flex items-center gap-2 text-sm">
-                    <Loader2 className="size-4 animate-spin" />
+                    <LoaderCircle className="size-4 animate-spin" />
                     正在下载 v{status.version}
                 </p>
             )}

@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Loader2, MousePointerClick, Plus, Save } from 'lucide-react';
+import { Check, LoaderCircle, MousePointerClick, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollableTabList } from '@/components/ui/tabs';
@@ -434,7 +434,7 @@ function HeaderBar({
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
                         {saveStatusTone === 'saving' ? (
                             <>
-                                <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+                                <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" />
                                 <span className="text-muted-foreground">保存中</span>
                             </>
                         ) : saveStatusTone === 'success' ? (

@@ -4,7 +4,7 @@
 // send_*_msg. The chosen group provides the @-member context to the builder.
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Loader2, MessageSquarePlus, Send } from 'lucide-react';
+import { LoaderCircle, MessageSquarePlus, Send } from 'lucide-react';
 import { Dropdown } from '@/components/interior/dropdown';
 import { Picker } from '@/components/ui/picker';
 import { JsonTree } from '@/components/ui/json-tree';
@@ -205,7 +205,7 @@ export function MessageComposer({ accounts }: { accounts: QQInfo[] }) {
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-medium text-primary-foreground shadow-sm transition-[background-color,opacity,scale] duration-150 ease-out hover:bg-primary/90 active:not-disabled:scale-[0.96] motion-reduce:active:scale-100 disabled:opacity-50"
                 >
                     {sending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
                     ) : (
                         <Send className="optical-forward h-4 w-4" />
                     )}{' '}

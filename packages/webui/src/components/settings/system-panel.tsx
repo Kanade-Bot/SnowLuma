@@ -2,15 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-    AlertTriangle,
+    TriangleExclamationPoint,
     Database,
     Download,
-    Loader2,
+    LoaderCircle,
     Lock,
     Pencil,
     Save,
     ShieldCheck,
-    Trash2,
+    Trash,
     Upload,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -306,7 +306,7 @@ export function SystemPanel() {
             >
                 {/* restart-to-apply notice */}
                 <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <TriangleExclamationPoint className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>
                         监听相关设置（端口 / 绑定地址 / HTTPS）属服务级配置，保存后需
                         <strong>重启 SnowLuma</strong> 才生效；本机无自动重启。
@@ -403,7 +403,7 @@ export function SystemPanel() {
                         <div>
                             <Button onClick={saveSettings} disabled={saving} className="gap-1.5">
                                 {saving ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <LoaderCircle className="h-4 w-4 animate-spin" />
                                 ) : (
                                     <Save className="h-4 w-4" />
                                 )}{' '}
@@ -455,7 +455,7 @@ export function SystemPanel() {
                                         disabled={saving}
                                         className="gap-1.5"
                                     >
-                                        <Trash2 className="h-4 w-4" /> 删除证书
+                                        <Trash className="h-4 w-4" /> 删除证书
                                     </Button>
                                 </div>
                             </div>
@@ -486,7 +486,7 @@ export function SystemPanel() {
                                         className="gap-1.5"
                                     >
                                         {saving ? (
-                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <LoaderCircle className="h-4 w-4 animate-spin" />
                                         ) : (
                                             <Save className="h-4 w-4" />
                                         )}{' '}
@@ -549,7 +549,7 @@ export function SystemPanel() {
                                     className="gap-1.5"
                                 >
                                     {saving ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        <LoaderCircle className="h-4 w-4 animate-spin" />
                                     ) : (
                                         <Download className="h-4 w-4" />
                                     )}{' '}
@@ -598,7 +598,7 @@ export function SystemPanel() {
                                     className="gap-1.5"
                                 >
                                     {saving ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        <LoaderCircle className="h-4 w-4 animate-spin" />
                                     ) : (
                                         <Upload className="h-4 w-4" />
                                     )}{' '}

@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, Loader2, X, XCircle } from 'lucide-react';
+import { CircleCheck, LoaderCircle, X, CircleX } from 'lucide-react';
 import { useDebugTasks, useRunningTaskSummary, type DebugTask } from '@/contexts/DebugTaskContext';
 import { cn } from '@/lib/utils';
 
 function StatusIcon({ status }: { status: DebugTask['status'] }) {
     if (status === 'running') {
-        return <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />;
+        return <LoaderCircle className="h-3.5 w-3.5 animate-spin text-primary" />;
     }
 
     if (status === 'done') {
-        return <CheckCircle2 className="h-3.5 w-3.5 text-success" />;
+        return <CircleCheck className="h-3.5 w-3.5 text-success" />;
     }
 
-    return <XCircle className="h-3.5 w-3.5 text-destructive" />;
+    return <CircleX className="h-3.5 w-3.5 text-destructive" />;
 }
 
 function Row({ task, onDismiss }: { task: DebugTask; onDismiss: () => void }) {
@@ -118,9 +118,9 @@ export function TaskBadge() {
                 className="flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-3 py-2 text-xs font-medium shadow-lg ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-card"
             >
                 {count > 0 ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    <LoaderCircle className="h-4 w-4 animate-spin text-primary" />
                 ) : (
-                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    <CircleCheck className="h-4 w-4 text-success" />
                 )}
                 {count > 0 ? (
                     <span>

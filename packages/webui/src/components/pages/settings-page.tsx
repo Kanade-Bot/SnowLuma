@@ -11,20 +11,19 @@ import {
 } from 'react';
 import { motion } from 'motion/react';
 import {
-    Accessibility,
-    AlertTriangle,
+    PersonWheelchairMobility,
+    TriangleExclamationPoint,
     Bell,
     Bug,
     Check,
     Clock,
-    Code2,
+    CodeXml,
     Download,
     ExternalLink,
-    Github,
     Image as ImageIcon,
     Info,
     KeyRound,
-    Loader2,
+    LoaderCircle,
     Monitor,
     Moon,
     MousePointer2,
@@ -41,9 +40,10 @@ import {
     Sun,
     Tag,
     Upload,
-    Trash2,
+    Trash,
     HardDrive,
 } from 'lucide-react';
+import { GithubIcon } from '@/components/ui/github-icon';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ToggleSwitch } from '@/components/ui/toggle-switch';
@@ -131,7 +131,7 @@ const TAB_GROUPS: { title: string; tabs: TabDef[] }[] = [
         title: '平台',
         tabs: [
             { key: 'system', label: '服务', icon: Server },
-            { key: 'advanced', label: '高级', icon: Code2 },
+            { key: 'advanced', label: '高级', icon: CodeXml },
             { key: 'developer', label: '开发者', icon: Bug },
             { key: 'about', label: '关于', icon: Info },
         ],
@@ -850,7 +850,7 @@ function AppearancePanel() {
 
             <Group
                 title="交互与无障碍"
-                icon={Accessibility}
+                icon={PersonWheelchairMobility}
                 description="光标、动效、对比度与侧栏行为。"
             >
                 <SettingRow
@@ -1072,7 +1072,7 @@ function BackgroundCard({
                                 disabled={uploading}
                             >
                                 {uploading ? (
-                                    <Loader2 className="size-4 animate-spin" />
+                                    <LoaderCircle className="size-4 animate-spin" />
                                 ) : (
                                     <Upload className="size-4" />
                                 )}
@@ -1086,7 +1086,7 @@ function BackgroundCard({
                                     disabled={busy}
                                     className="text-destructive hover:text-destructive"
                                 >
-                                    <Trash2 className="size-4" /> 移除
+                                    <Trash className="size-4" /> 移除
                                 </Button>
                             )}
                         </div>
@@ -1630,7 +1630,7 @@ function AdvancedPanel() {
                 <Card>
                     <CardHeader className="gap-1">
                         <CardTitle className="flex items-center gap-2 text-[15px]">
-                            <Code2 className="size-4 text-primary" /> 自定义 CSS
+                            <CodeXml className="size-4 text-primary" /> 自定义 CSS
                         </CardTitle>
                         <CardDescription className="text-[12px] leading-relaxed">
                             高级用户可注入自定义样式，登录后全局生效（登录页不受影响）。
@@ -1675,7 +1675,8 @@ function AdvancedPanel() {
                         />
                         {cssWarn && (
                             <p className="flex items-start gap-1.5 text-xs text-warning">
-                                <AlertTriangle className="mt-px size-3.5 shrink-0" /> {cssWarn}
+                                <TriangleExclamationPoint className="mt-px size-3.5 shrink-0" />{' '}
+                                {cssWarn}
                             </p>
                         )}
                         <div className="flex items-center justify-between gap-2">
@@ -1692,7 +1693,7 @@ function AdvancedPanel() {
                                 disabled={!appearance.customCss}
                                 className="text-destructive hover:text-destructive"
                             >
-                                <Trash2 className="size-4" /> 清空
+                                <Trash className="size-4" /> 清空
                             </Button>
                         </div>
                     </CardContent>
@@ -1725,7 +1726,7 @@ function AdvancedPanel() {
                             disabled={busy}
                         >
                             {busy ? (
-                                <Loader2 className="size-4 animate-spin" />
+                                <LoaderCircle className="size-4 animate-spin" />
                             ) : (
                                 <Upload className="size-4" />
                             )}{' '}
@@ -1891,7 +1892,7 @@ function DeveloperPanel() {
                     hint="主动抛出测试异常并交给页面错误边界；在崩溃界面点击“重试”即可返回。"
                 >
                     <Button variant="destructive" size="sm" onClick={() => setConfirmCrash(true)}>
-                        <AlertTriangle className="size-4" /> 触发崩溃
+                        <TriangleExclamationPoint className="size-4" /> 触发崩溃
                     </Button>
                 </SettingRow>
             </Group>
@@ -2046,7 +2047,7 @@ function UpdateGroup() {
                     {!disabledCheck && (
                         <Button variant="outline" size="sm" onClick={onCheck} disabled={checking}>
                             {checking ? (
-                                <Loader2 className="size-4 animate-spin" />
+                                <LoaderCircle className="size-4 animate-spin" />
                             ) : (
                                 <RefreshCw className="size-4" />
                             )}
@@ -2122,11 +2123,11 @@ function AboutPanel() {
                     </div>
                     <Button asChild className="w-full max-w-xs">
                         <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
-                            <Github className="size-4" /> 去 GitHub 点 Star
+                            <GithubIcon className="size-4" /> 去 GitHub 点 Star
                         </a>
                     </Button>
                     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-[12px]">
-                        <AboutLink href={REPO_URL} icon={Github}>
+                        <AboutLink href={REPO_URL} icon={GithubIcon}>
                             仓库
                         </AboutLink>
                         <AboutLink href={`${REPO_URL}/releases`} icon={Tag}>

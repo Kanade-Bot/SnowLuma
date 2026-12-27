@@ -1,4 +1,4 @@
-import { CircleAlert, RefreshCw } from 'lucide-react';
+import { CircleExclamationPoint, RefreshCw } from 'lucide-react';
 import { BoundaryCasesSection } from '@/components/mock/events/boundary-cases-section';
 import { FaultsSection } from '@/components/mock/events/faults-section';
 import { RequestLifecycleSection } from '@/components/mock/events/request-lifecycle-section';
@@ -31,7 +31,7 @@ export function MockEventsPage() {
                         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
                     >
                         <span className="flex items-center gap-2">
-                            <CircleAlert className="size-4 shrink-0" />
+                            <CircleExclamationPoint className="size-4 shrink-0" />
                             加载 mock 世界失败：{data.error}
                         </span>
                         <Button variant="outline" size="sm" onClick={() => void store.refreshAll()}>

@@ -2,7 +2,7 @@
 // (most-recent-first, lost on restart). Opt-in (hidden by default); polls
 // /api/notifications/recent. No per-widget config.
 import { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, XCircle } from 'lucide-react';
+import { Bell, CircleCheck, CircleX } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
 import { cn } from '@/lib/utils';
@@ -90,9 +90,9 @@ export function DeliveriesWidget() {
                                         className="flex items-center gap-2 rounded px-2 py-1 hover:bg-accent/30"
                                     >
                                         {r.ok ? (
-                                            <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
+                                            <CircleCheck className="size-3.5 shrink-0 text-emerald-500" />
                                         ) : (
-                                            <XCircle className="size-3.5 shrink-0 text-destructive" />
+                                            <CircleX className="size-3.5 shrink-0 text-destructive" />
                                         )}
                                         <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
                                             {formatClock(r.time)}

@@ -1,6 +1,6 @@
 import { createContext, Suspense, useContext, useEffect, type ReactNode } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { CircleAlert, MessageSquareDashed, Radio, Users } from 'lucide-react';
+import { CircleExclamationPoint, MessageSquareDashed, Radio, Users } from 'lucide-react';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
 import { ModeRestricted } from '@/components/mode-restricted';
 import { useMockData, useMockStore, type MockStore } from '@/hooks/use-mock-data';
@@ -86,7 +86,7 @@ function MockWorkspace() {
                                 role="alert"
                                 className="inline-flex items-center gap-1 text-destructive"
                             >
-                                <CircleAlert className="size-3.5" />
+                                <CircleExclamationPoint className="size-3.5" />
                                 <span className="truncate">{data.error}</span>
                             </span>
                         )}

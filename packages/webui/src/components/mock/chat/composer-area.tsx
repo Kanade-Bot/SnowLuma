@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { AtSign, Loader2, Send, Upload, X } from 'lucide-react';
+import { AtSign, LoaderCircle, Send, Upload, X } from 'lucide-react';
 import { SegmentedControl } from '@/components/interior/segmented-control';
 import { DropdownSelect } from '@/components/ui/dropdown-select';
 import { Picker } from '@/components/ui/picker';
@@ -386,7 +386,10 @@ export function ComposerArea({
                                 disabled={composerDisabled || sending || empty}
                             >
                                 {sending ? (
-                                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                                    <LoaderCircle
+                                        className="size-4 animate-spin"
+                                        aria-hidden="true"
+                                    />
                                 ) : (
                                     <Send className="size-4" aria-hidden="true" />
                                 )}
@@ -422,7 +425,10 @@ export function ComposerArea({
                             title="文件先存入 mock 媒体库，再以它的地址作为段的 file 字段发送"
                         >
                             {uploading ? (
-                                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                                <LoaderCircle
+                                    className="size-3.5 animate-spin"
+                                    aria-hidden="true"
+                                />
                             ) : (
                                 <Upload className="size-3.5" aria-hidden="true" />
                             )}
@@ -438,7 +444,7 @@ export function ComposerArea({
                             disabled={composerDisabled || sending || empty}
                         >
                             {sending ? (
-                                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
                             ) : (
                                 <Send className="size-4" aria-hidden="true" />
                             )}

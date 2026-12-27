@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Bell, BookOpen, ExternalLink, Github, Globe, Link2, Server, Star } from 'lucide-react';
+import { Bell, BookOpen, ExternalLink, Globe, LinkHorizontal, Server, Star } from 'lucide-react';
+import { GithubIcon } from '@/components/ui/github-icon';
 import { Input } from '@/components/ui/input';
 import { ToggleSwitch } from '@/components/ui/toggle-switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,10 +20,10 @@ import {
 } from '@/lib/dashboard-layout';
 
 /** Curated link-card icons, shared by the picker form and the widget renderer. */
-export const LINK_ICON_COMPONENTS: Record<string, typeof Link2> = {
-    link: Link2,
+export const LINK_ICON_COMPONENTS: Record<string, typeof LinkHorizontal> = {
+    link: LinkHorizontal,
     external: ExternalLink,
-    github: Github,
+    github: GithubIcon,
     book: BookOpen,
     server: Server,
     globe: Globe,

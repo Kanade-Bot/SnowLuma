@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Loader2 } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InlineValidation } from '@/components/interior/inline-validation';
 import {
@@ -384,7 +384,7 @@ export function ChangePasswordForm({
                     <Button type="submit" disabled={!canAttempt} className="ml-auto h-10">
                         {submitting ? (
                             <>
-                                <Loader2 className="size-4 animate-spin" /> 提交中…
+                                <LoaderCircle className="size-4 animate-spin" /> 提交中…
                             </>
                         ) : (
                             submitLabel

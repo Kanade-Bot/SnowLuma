@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Check, Loader2, ScrollText, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Check, LoaderCircle, ScrollText, ShieldExclamationPoint, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SegmentedControl } from '@/components/interior/segmented-control';
@@ -378,7 +378,7 @@ function PasswordStep({
         <div className="mx-auto flex min-h-full w-full max-w-xl flex-col justify-start py-2 sm:py-5">
             <div className="mb-8 flex items-start gap-4">
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
-                    <ShieldAlert className="size-5 text-primary" />
+                    <ShieldExclamationPoint className="size-5 text-primary" />
                 </div>
                 <div className="min-w-0">
                     <h2 className="text-balance text-lg font-semibold tracking-tight sm:text-xl">
@@ -418,7 +418,7 @@ function PasswordStep({
                         >
                             {submitting ? (
                                 <>
-                                    <Loader2 className="size-4 animate-spin" /> 提交中…
+                                    <LoaderCircle className="size-4 animate-spin" /> 提交中…
                                 </>
                             ) : (
                                 submitLabel

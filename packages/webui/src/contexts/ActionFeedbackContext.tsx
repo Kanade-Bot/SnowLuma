@@ -8,7 +8,7 @@ import {
     useState,
     type ReactNode,
 } from 'react';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleExclamationPoint, CircleCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { CollapsibleBanner, type BannerState } from '@/components/interior/collapsible-banner';
 import {
@@ -355,7 +355,7 @@ function ActionNoticeBanner({
                     notice.tone === 'success' ? (
                         <CircleCheck className="size-4 text-success" />
                     ) : (
-                        <CircleAlert className="size-4 text-destructive" />
+                        <CircleExclamationPoint className="size-4 text-destructive" />
                     )
                 }
                 dismissLabel="关闭通知"

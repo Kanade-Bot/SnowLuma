@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Info, Loader2, X } from 'lucide-react';
+import { ArrowLeft, Info, LoaderCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useApi } from '@/lib/api';
@@ -538,7 +538,7 @@ export function MessageStream({
                                 <li className="py-1 text-center text-xs text-muted-foreground">
                                     {isLoading ? (
                                         <span className="inline-flex items-center gap-1.5">
-                                            <Loader2
+                                            <LoaderCircle
                                                 className="size-3.5 animate-spin"
                                                 aria-hidden="true"
                                             />
