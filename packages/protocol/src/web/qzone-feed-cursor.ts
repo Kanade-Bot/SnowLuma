@@ -87,6 +87,7 @@ export function encodeQzoneFeedCursor(uin: string, page: number, state: QzoneFee
     if (!Number.isSafeInteger(page) || page < 2) {
         throw new Error('空间好友动态分页页码超出范围');
     }
+
     const cursor = Buffer.from(JSON.stringify({ version: 1, uin, page, state })).toString(
         'base64url',
     );

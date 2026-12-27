@@ -132,9 +132,7 @@ describe('self-invite delivery', () => {
 
         await pipeline.process(packet());
 
-        expect((received[0] as GroupInviteEvent).flag).toBe(
-            `invite:${GROUP_ID}:${INVITOR_UID}`,
-        );
+        expect((received[0] as GroupInviteEvent).flag).toBe(`invite:${GROUP_ID}:${INVITOR_UID}`);
     });
 
     it('keeps the legacy flag even when the inbox has a matching request', async () => {
@@ -146,13 +144,13 @@ describe('self-invite delivery', () => {
         await pipeline.process(packet());
 
         expect(resolveGroupJoinRequest).not.toHaveBeenCalled();
-        expect((received[0] as GroupInviteEvent).flag).toBe(
-            `invite:${GROUP_ID}:${INVITOR_UID}`,
-        );
+        expect((received[0] as GroupInviteEvent).flag).toBe(`invite:${GROUP_ID}:${INVITOR_UID}`);
     });
 
     it('does not query the inbox and still dispatches a self-invite', async () => {
-        const { pipeline, received, resolveGroupJoinRequest } = makePipeline({ request: 'missing' });
+        const { pipeline, received, resolveGroupJoinRequest } = makePipeline({
+            request: 'missing',
+        });
         pipeline.registerCmd('test.self-invite', () => [selfInviteNotice()]);
 
         await pipeline.process(packet());

@@ -438,9 +438,7 @@ export class BridgeManager implements BridgeSessionSource {
         // dispose can still report it) but must not reject this gate — a
         // rejected gate would keep the identity DB of every future session
         // for this UIN closed until the process restarts.
-        const beforeOpen = closing
-            ? Promise.allSettled(closing).then(() => undefined)
-            : undefined;
+        const beforeOpen = closing ? Promise.allSettled(closing).then(() => undefined) : undefined;
         const bridge = new Bridge(IdentityService.openForUin(uin, 'data', beforeOpen));
         this.bridges.set(uin, bridge);
 
