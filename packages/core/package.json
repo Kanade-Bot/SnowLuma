@@ -57,12 +57,12 @@
     "@hono/node-server": "^2.2.0",
     "@types/node": "catalog:",
     "cross-env": "^10.1.0",
-    "hono": "^4.13.11",
+    "hono": "^5.0.6",
     "tsx": "^4.23.16",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-cp": "^6.0.3",
-    "vitest": "4.1.12",
+    "vite-plugin-cp": "^8.0.3",
+    "vitest": "5.1.2",
     "@snowluma/sqlite": "workspace:*"
   },
   "engines": {
