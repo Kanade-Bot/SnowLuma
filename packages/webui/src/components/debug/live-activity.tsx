@@ -1,26 +1,34 @@
 // LiveActivity — the merged live SSE of OneBot events + action calls across all
 // accounts. Extracted from the debug page so it can stand alone as a console
-// tab. Filter by kind, keyword-search, pause, clear, and export the buffer as
-// JSON. Rows expand to a JsonTree of the full payload.
+// tab. Filter by kind, conversation or keyword; pause, clear, and export the
+// buffer as JSON. Rows expand to a JsonTree of the full payload. In mock mode a
+// successful send links straight to the message in the mock chat.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
 import { motion } from 'motion/react';
 import {
     Activity,
     ChevronRight,
     Download,
+    MessageSquareDashed,
     Pause,
     Play,
     RadioTower,
     Search,
     Trash2,
+    X,
 } from 'lucide-react';
 import { JsonTree } from '@/components/ui/json-tree';
+import { Picker } from '@/components/ui/picker';
 import { Segmented } from '@/components/debug/segmented';
+import { useRuntimeMode } from '@/contexts/RuntimeModeContext';
+import { chatLinkOf, conversationKeyOf } from '@/lib/debug-activity-conversation';
 import { useApi } from '@/lib/api';
 import { cn, downloadBlob } from '@/lib/utils';
 import type { DebugStreamMessage } from '@/types';
 
 const STREAM_CAP = 300;
+const ALL_CONVERSATIONS = '*';
 const cardCls =
     'rounded-2xl border border-border/60 bg-card/80 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] backdrop-blur-sm';
 
@@ -29,6 +37,8 @@ interface StreamRow {
     at: number;
     msg: Extract<DebugStreamMessage, { kind: 'event' | 'action' | 'dropped' }>;
     search: string;
+    /** Mock conversation the row belongs to; absent for rows outside any chat. */
+    conversation?: string;
 }
 
 function IconBtn({
@@ -111,8 +121,10 @@ function rowLabel(msg: Extract<DebugStreamMessage, { kind: 'event' | 'action' }>
 
 function StreamRowItem({ row }: { row: StreamRow }) {
     const [open, setOpen] = useState(false);
+    const { mode } = useRuntimeMode();
     const { msg } = row;
     const time = new Date(row.at).toLocaleTimeString('zh-CN', { hour12: false });
+    const chatLink = mode === 'mock' && msg.kind === 'action' ? chatLinkOf(msg) : null;
 
     if (msg.kind === 'dropped') {
         return (
@@ -165,6 +177,16 @@ function StreamRowItem({ row }: { row: StreamRow }) {
                     </span>
                 )}
             </button>
+            {chatLink && (
+                <Link
+                    to="/mock/chat"
+                    search={chatLink}
+                    className="ml-8 inline-flex items-center gap-1 text-micro text-primary hover:underline"
+                >
+                    <MessageSquareDashed className="h-3 w-3" />
+                    在对话中查看这条消息
+                </Link>
+            )}
             {open && (
                 <div className="mx-2.5 mb-2">
                     <JsonTree data={detail} maxHeight="18rem" />
@@ -174,12 +196,13 @@ function StreamRowItem({ row }: { row: StreamRow }) {
     );
 }
 
-export function LiveActivity() {
+export function LiveActivity({ initialConversation }: { initialConversation?: string }) {
     const api = useApi();
     const [rows, setRows] = useState<StreamRow[]>([]);
     const [paused, setPaused] = useState(false);
     const [status, setStatus] = useState<'open' | 'reconnecting' | 'closed'>('closed');
     const [kindFilter, setKindFilter] = useState<'all' | 'event' | 'action'>('all');
+    const [conversation, setConversation] = useState<string | undefined>(initialConversation);
     const [query, setQuery] = useState('');
     const idRef = useRef(0);
 
@@ -208,6 +231,7 @@ export function LiveActivity() {
                             at: Date.now(),
                             msg: m,
                             search: JSON.stringify(m).toLowerCase(),
+                            ...(m.kind === 'dropped' ? {} : { conversation: conversationKeyOf(m) }),
                         },
                         ...prev,
                     ];
@@ -219,10 +243,35 @@ export function LiveActivity() {
         return off;
     }, [paused, api]);
 
+    // Every conversation seen so far, newest first, for the filter picker.
+    const conversationOptions = useMemo(() => {
+        const seen = new Set<string>();
+        const options: Array<{ value: string; label: string }> = [];
+
+        if (conversation) {
+            // Keep the active filter selectable even before its rows arrive.
+            seen.add(conversation);
+            options.push({ value: conversation, label: conversation });
+        }
+
+        for (const row of rows) {
+            if (row.conversation && !seen.has(row.conversation)) {
+                seen.add(row.conversation);
+                options.push({ value: row.conversation, label: row.conversation });
+            }
+        }
+
+        return options;
+    }, [rows, conversation]);
+
     const visible = useMemo(() => {
         const q = query.trim().toLowerCase();
         return rows.filter((r) => {
             if (kindFilter !== 'all' && r.msg.kind !== kindFilter) {
+                return false;
+            }
+
+            if (conversation && r.conversation !== conversation) {
                 return false;
             }
 
@@ -237,7 +286,7 @@ export function LiveActivity() {
             const { label } = rowLabel(r.msg);
             return label.toLowerCase().includes(q) || r.msg.uin.includes(q) || r.search.includes(q);
         });
-    }, [rows, kindFilter, query]);
+    }, [rows, kindFilter, query, conversation]);
 
     const exportJson = () => {
         downloadBlob(
@@ -281,6 +330,23 @@ export function LiveActivity() {
                             { value: 'action', label: '调用' },
                         ]}
                     />
+                    <Picker
+                        value={conversation ?? ALL_CONVERSATIONS}
+                        onChange={(value) =>
+                            setConversation(value === ALL_CONVERSATIONS ? undefined : value)
+                        }
+                        options={[
+                            { value: ALL_CONVERSATIONS, label: '全部会话' },
+                            ...conversationOptions,
+                        ]}
+                        ariaLabel="按会话筛选实时活动"
+                        className="w-44"
+                    />
+                    {conversation && (
+                        <IconBtn onClick={() => setConversation(undefined)} title="清除会话筛选">
+                            <X className="h-4 w-4" />
+                        </IconBtn>
+                    )}
                     <IconBtn onClick={() => setPaused((v) => !v)} title={paused ? '继续' : '暂停'}>
                         {paused ? (
                             <Play className="optical-forward h-4 w-4" />
@@ -316,7 +382,7 @@ export function LiveActivity() {
                         <p className="text-sm text-muted-foreground">
                             {paused
                                 ? '已暂停'
-                                : query || kindFilter !== 'all'
+                                : query || kindFilter !== 'all' || conversation
                                   ? '无匹配'
                                   : '等待事件…'}
                         </p>

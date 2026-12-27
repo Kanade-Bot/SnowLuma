@@ -33,6 +33,22 @@ import type {
     UpdateSourceSaveResult,
 } from '@/types';
 import type { PasswordRule } from '@/components/pages/change-password-form';
+import type {
+    MockConversation,
+    MockEntry,
+    MockFaultRule,
+    MockGroup,
+    MockMember,
+    MockMedia,
+    MockMessage,
+    MockRequest,
+    MockSendMessageInput,
+    MockStatus,
+    MockStreamFrame,
+    MockUploadOptions,
+    MockUser,
+    MockWorld,
+} from './mock-types';
 
 export class ApiError extends Error {
     status: number;
@@ -314,6 +330,140 @@ export interface ApiClient {
         getLevel(): Promise<{ level: LogLevel; levels: LogLevel[] }>;
         /** Change the console / subscriber level at runtime. No restart needed. */
         setLevel(level: LogLevel): Promise<{ level: LogLevel; levels: LogLevel[] }>;
+    };
+
+    /** QQ-less mock runtime (`SNOWLUMA_MOCK=1`). Every call fails with 404 in real mode. */
+    mock: {
+        /** Resolves in mock mode; rejects with `ApiError(404)` otherwise. */
+        status(): Promise<MockStatus>;
+        getWorld(): Promise<MockWorld>;
+        exportWorld(): Promise<unknown>;
+        importWorld(data: unknown): Promise<{ success: boolean; version: number }>;
+        resetWorld(seed?: unknown): Promise<{ success: boolean; version: number }>;
+        listUsers(): Promise<{ users: MockUser[] }>;
+        addUser(input: {
+            uin: number;
+            nickname: string;
+            remark?: string;
+            sex?: MockUser['sex'];
+            age?: number;
+            sign?: string;
+            level?: number;
+            isFriend?: boolean;
+        }): Promise<{ success: boolean; user: MockUser }>;
+        updateUser(
+            uin: number,
+            patch: Partial<Omit<MockUser, 'uin' | 'isBot'>>,
+        ): Promise<{ success: boolean; user: MockUser }>;
+        removeUser(uin: number): Promise<{ success: boolean }>;
+        generateUsers(input: {
+            count: number;
+            seed: string;
+            friend?: boolean;
+        }): Promise<{ success: boolean; users: MockUser[] }>;
+        addFriend(uin: number): Promise<{ success: boolean; user: MockUser }>;
+        removeFriend(uin: number): Promise<{ success: boolean; user: MockUser }>;
+        addGroup(input: {
+            groupId: number;
+            name: string;
+            ownerUin: number;
+            announcement?: string;
+            description?: string;
+            memberMax?: number;
+        }): Promise<{ success: boolean; group: MockGroup }>;
+        updateGroup(
+            groupId: number,
+            patch: Partial<
+                Pick<
+                    MockGroup,
+                    'name' | 'announcement' | 'description' | 'remark' | 'memberMax'
+                > & {
+                    ownerUin: number;
+                    allMutedUntil: number;
+                    operatorUin: number;
+                }
+            >,
+        ): Promise<{ success: boolean; group: MockGroup }>;
+        removeGroup(groupId: number): Promise<{ success: boolean }>;
+        addMember(
+            groupId: number,
+            input: { uin: number; joinType?: 'approve' | 'invite'; operatorUin?: number },
+        ): Promise<{ success: boolean; group: MockGroup }>;
+        updateMember(
+            groupId: number,
+            uin: number,
+            patch: Partial<
+                Pick<MockMember, 'card' | 'title' | 'role' | 'shutUpUntil'> & {
+                    operatorUin: number;
+                }
+            >,
+        ): Promise<{ success: boolean; group: MockGroup }>;
+        removeMember(
+            groupId: number,
+            uin: number,
+            options?: { leaveType?: 'leave' | 'kick'; operatorUin?: number },
+        ): Promise<{ success: boolean }>;
+        listConversations(): Promise<{ conversations: MockConversation[] }>;
+        markRead(key: string): Promise<{ success: boolean; unread: number }>;
+        listMessages(
+            key: string,
+            options?: { before?: number; limit?: number },
+        ): Promise<{ entries: MockEntry[]; hasMore: boolean }>;
+        sendMessage(
+            key: string,
+            input: MockSendMessageInput,
+        ): Promise<{ success: boolean; entry: MockMessage }>;
+        clearMessages(key: string): Promise<{ success: boolean; removed: number }>;
+        recall(id: string, operatorUin?: number): Promise<{ success: boolean; entry: MockMessage }>;
+        react(
+            id: string,
+            input: { uin: number; emojiId: string; add?: boolean },
+        ): Promise<{ success: boolean; entry: MockMessage }>;
+        setEssence(
+            id: string,
+            input: { operatorUin: number; set?: boolean },
+        ): Promise<{ success: boolean; entry: MockMessage }>;
+        poke(input: {
+            conversationKey: string;
+            fromUin: number;
+            targetUin?: number;
+        }): Promise<{ success: boolean }>;
+        inputStatus(input: { peerUin: number; eventType: number }): Promise<{ success: boolean }>;
+        profileLike(input: { fromUin: number; times: number }): Promise<{ success: boolean }>;
+        botOffline(input?: { tag?: string; message?: string }): Promise<{ success: boolean }>;
+        setSession(input: {
+            online: boolean;
+        }): Promise<{ success: boolean; online: boolean; changed: boolean }>;
+        createRequest(input: {
+            type: 'friend' | 'add' | 'invite';
+            fromUin: number;
+            groupId?: number;
+            comment?: string;
+        }): Promise<{ success: boolean; request: MockRequest }>;
+        resolveRequest(
+            flag: string,
+            input: { approve: boolean; reason?: string },
+        ): Promise<{ success: boolean }>;
+        uploadMedia(
+            file: File,
+            options?: MockUploadOptions,
+        ): Promise<{ success: boolean; media: MockMedia }>;
+        listFaults(): Promise<{ rules: MockFaultRule[] }>;
+        upsertFault(
+            rule: Partial<MockFaultRule> & { id: string },
+        ): Promise<{ success: boolean; rules: MockFaultRule[] }>;
+        updateFault(
+            id: string,
+            patch: Partial<Omit<MockFaultRule, 'id' | 'hits' | 'lastFiredAt'>>,
+        ): Promise<{ success: boolean; rules: MockFaultRule[] }>;
+        removeFault(id: string): Promise<{ success: boolean; rules: MockFaultRule[] }>;
+        triggerFault(id: string): Promise<{ success: boolean; rules: MockFaultRule[] }>;
+        resetFaults(): Promise<{ success: boolean; rules: MockFaultRule[] }>;
+        /** Subscribe to `/api/mock/stream`. Returns a disposer. */
+        stream(
+            onFrame: (frame: MockStreamFrame) => void,
+            onStatus?: (status: StreamStatus) => void,
+        ): () => void;
     };
 
     /** Escape hatch for endpoints not yet wrapped above. */

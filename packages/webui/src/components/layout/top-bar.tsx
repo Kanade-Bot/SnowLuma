@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { NAV_ITEMS } from '@/components/layout/sidebar';
+import { navMetaForPath } from '@/components/layout/sidebar';
 import { reconcileLayoutItems, useLayout } from '@/contexts/LayoutContext';
 import { useKiosk } from '@/contexts/KioskContext';
 
@@ -36,7 +36,7 @@ export function TopBar({
 }: TopBarProps) {
     const [confirmLogout, setConfirmLogout] = useState(false);
     const pathname = useRouterState({ select: (s) => s.location.pathname });
-    const meta = NAV_ITEMS.find((n) => n.to === pathname);
+    const meta = navMetaForPath(pathname);
     const PageIcon = meta?.icon;
     const online = status === '已连接';
 

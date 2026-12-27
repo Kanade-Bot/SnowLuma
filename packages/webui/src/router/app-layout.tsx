@@ -4,7 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useApi } from '@/lib/api';
 import { useHookProcessOps } from '@/hooks/use-hook-process-ops';
 import { MainLayout } from '@/components/layout/main-layout';
-import { NAV_ITEMS } from '@/components/layout/sidebar';
+import { navItemsForMode, navMetaForPath } from '@/components/layout/sidebar';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { LowIntegrityWarning } from '@/components/low-integrity-warning';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
@@ -12,6 +12,7 @@ import { AppStateProvider } from '@/contexts/AppStateContext';
 import { useAppResources } from '@/hooks/use-app-resources';
 import { KioskProvider } from '@/contexts/KioskContext';
 import { LayoutProvider, useLayout } from '@/contexts/LayoutContext';
+import { RuntimeModeProvider, useRuntimeMode } from '@/contexts/RuntimeModeContext';
 import { useSession } from '@/contexts/SessionContext';
 import type { AppPath } from '@/router';
 
@@ -23,27 +24,31 @@ import type { AppPath } from '@/router';
  */
 function DefaultRouteRedirect() {
     const { pages, ready } = useLayout();
+    const { mode } = useRuntimeMode();
     const navigate = useNavigate();
     const pathname = useRouterState({ select: (s) => s.location.pathname });
     const done = useRef(false);
 
     useEffect(() => {
-        if (!ready || done.current) {
+        if (!ready || done.current || mode === 'unknown') {
             return;
         }
 
         done.current = true;
-        const target = pages.defaultRoute;
+        // Mock mode lands on the chat instead of the host overview, unless the
+        // operator picked another page explicitly.
+        const target =
+            mode === 'mock' && pages.defaultRoute === '/' ? '/mock/chat' : pages.defaultRoute;
 
         if (
             target &&
             target !== '/' &&
             pathname === '/' &&
-            NAV_ITEMS.some((n) => n.to === target)
+            navMetaForPath(target, navItemsForMode(mode))
         ) {
             void navigate({ to: target as AppPath });
         }
-    }, [ready, pages.defaultRoute, pathname, navigate]);
+    }, [ready, mode, pages.defaultRoute, pathname, navigate]);
 
     return null;
 }
@@ -119,54 +124,56 @@ export function AppLayout() {
     }, [connections]);
 
     return (
-        <AppStateProvider
-            value={{
-                ...data,
-                selectedUin,
-                setSelectedUin,
-                processOps,
-                onLogout: handleLogout,
-            }}
-        >
-            <LayoutProvider>
-                <KioskProvider>
-                    <DefaultRouteRedirect />
-                    <MainLayout
-                        status={session.status}
-                        onLogout={handleLogout}
-                        notice={migrationNotice}
-                    >
-                        {/* Routes use `lazyRouteComponent` (router/index.tsx) for
-                code-splitting, which suspends until the chunk is fetched.
-                The chrome (sidebar / top bar) stays mounted across this
-                boundary so only the page surface flashes a skeleton. */}
-                        <Suspense fallback={<PageFallback />}>
-                            <Outlet />
-                        </Suspense>
-                    </MainLayout>
-                </KioskProvider>
-            </LayoutProvider>
+        <RuntimeModeProvider>
+            <AppStateProvider
+                value={{
+                    ...data,
+                    selectedUin,
+                    setSelectedUin,
+                    processOps,
+                    onLogout: handleLogout,
+                }}
+            >
+                <LayoutProvider>
+                    <KioskProvider>
+                        <DefaultRouteRedirect />
+                        <MainLayout
+                            status={session.status}
+                            onLogout={handleLogout}
+                            notice={migrationNotice}
+                        >
+                            {/* Routes use `lazyRouteComponent` (router/index.tsx) for
+                    code-splitting, which suspends until the chunk is fetched.
+                    The chrome (sidebar / top bar) stays mounted across this
+                    boundary so only the page surface flashes a skeleton. */}
+                            <Suspense fallback={<PageFallback />}>
+                                <Outlet />
+                            </Suspense>
+                        </MainLayout>
+                    </KioskProvider>
+                </LayoutProvider>
 
-            <LowIntegrityWarning lowIntegrity={systemInfo?.runtime.lowIntegrity === true} />
-            <ConfirmDialog
-                open={!!unloadFailedAlert}
-                onOpenChange={(open) => !open && dismissUnloadFailedAlert()}
-                title="卸载失败"
-                description={
-                    unloadFailedAlert ? (
-                        <>
-                            <p>进程 {unloadFailedAlert.pid} 的 SnowLuma DLL 卸载失败。</p>
-                            <p className="mt-2 text-sm">{unloadFailedAlert.error}</p>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                如需彻底卸载，请重启 QQ。
-                            </p>
-                        </>
-                    ) : null
-                }
-                confirmText="知道了"
-                onConfirm={dismissUnloadFailedAlert}
-            />
-        </AppStateProvider>
+                <LowIntegrityWarning lowIntegrity={systemInfo?.runtime.lowIntegrity === true} />
+                <ConfirmDialog
+                    open={!!unloadFailedAlert}
+                    onOpenChange={(open) => !open && dismissUnloadFailedAlert()}
+                    title="卸载失败"
+                    description={
+                        unloadFailedAlert ? (
+                            <>
+                                <p>进程 {unloadFailedAlert.pid} 的 SnowLuma DLL 卸载失败。</p>
+                                <p className="mt-2 text-sm">{unloadFailedAlert.error}</p>
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                    如需彻底卸载，请重启 QQ。
+                                </p>
+                            </>
+                        ) : null
+                    }
+                    confirmText="知道了"
+                    onConfirm={dismissUnloadFailedAlert}
+                />
+            </AppStateProvider>
+        </RuntimeModeProvider>
     );
 }
 

@@ -6,6 +6,7 @@ import {
     Outlet,
 } from '@tanstack/react-router';
 import { AppLayout } from './app-layout';
+import { ModeRestricted } from '@/components/mode-restricted';
 // Imported eagerly (not lazy): the error / not-found fallbacks must render
 // even when a route's own chunk failed to load.
 import { ErrorPage, NotFoundPage } from '@/components/pages/status-screens';
@@ -34,12 +35,70 @@ const overviewRoute = createRoute({
     component: lazyRouteComponent(() => import('@/components/pages/overview-page'), 'OverviewPage'),
 });
 
+const ProcessesPage = lazyRouteComponent(
+    () => import('@/components/pages/processes-page'),
+    'ProcessesPage',
+);
+
 const processesRoute = createRoute({
     path: '/processes',
     getParentRoute: () => appLayoutRoute,
+    // Injecting a real QQ process has no counterpart in mock mode.
+    component: () => (
+        <ModeRestricted
+            modes={['real']}
+            title="进程注入仅在真实模式可用"
+            description="当前以 SNOWLUMA_MOCK=1 运行：没有需要注入的 QQ 进程，bot 的会话由 mock 世界提供。"
+        >
+            <ProcessesPage />
+        </ModeRestricted>
+    ),
+});
+
+// Mock workspace: one shell (mode gate, live store, header) with one nav
+// entry (`/mock/chat`) covering the whole family.
+const mockLayoutRoute = createRoute({
+    path: '/mock',
+    getParentRoute: () => appLayoutRoute,
+    component: lazyRouteComponent(() => import('@/components/mock/mock-shell'), 'MockShell'),
+});
+
+export const mockChatRoute = createRoute({
+    path: '/chat',
+    getParentRoute: () => mockLayoutRoute,
+    // Deep links: `?conversation=g_123` opens that chat; `?highlight=<message_id>`
+    // highlights the bot-visible message id (used by the debug activity feed).
+    validateSearch: (
+        search: Record<string, unknown>,
+    ): { conversation?: string; highlight?: number } => ({
+        ...(typeof search.conversation === 'string' && search.conversation.trim()
+            ? { conversation: search.conversation.trim() }
+            : {}),
+        ...(typeof search.highlight === 'number' && Number.isSafeInteger(search.highlight)
+            ? { highlight: search.highlight }
+            : {}),
+    }),
     component: lazyRouteComponent(
-        () => import('@/components/pages/processes-page'),
-        'ProcessesPage',
+        () => import('@/components/pages/mock-chat-page'),
+        'MockChatPage',
+    ),
+});
+
+const mockContactsRoute = createRoute({
+    path: '/contacts',
+    getParentRoute: () => mockLayoutRoute,
+    component: lazyRouteComponent(
+        () => import('@/components/pages/mock-contacts-page'),
+        'MockContactsPage',
+    ),
+});
+
+const mockEventsRoute = createRoute({
+    path: '/events',
+    getParentRoute: () => mockLayoutRoute,
+    component: lazyRouteComponent(
+        () => import('@/components/pages/mock-events-page'),
+        'MockEventsPage',
     ),
 });
 
@@ -55,9 +114,14 @@ const logsRoute = createRoute({
     component: lazyRouteComponent(() => import('@/components/pages/logs-page'), 'LogsPage'),
 });
 
-const debugRoute = createRoute({
+export const debugRoute = createRoute({
     path: '/debug',
     getParentRoute: () => appLayoutRoute,
+    // `?conversation=g_123` narrows the live activity to one mock conversation.
+    validateSearch: (search: Record<string, unknown>): { conversation?: string } =>
+        typeof search.conversation === 'string' && search.conversation.trim()
+            ? { conversation: search.conversation.trim() }
+            : {},
     component: lazyRouteComponent(() => import('@/components/pages/debug-page'), 'DebugPage'),
 });
 
@@ -98,6 +162,7 @@ const routeTree = rootRoute.addChildren([
         logsRoute,
         debugRoute,
         settingsRoute,
+        mockLayoutRoute.addChildren([mockChatRoute, mockContactsRoute, mockEventsRoute]),
     ]),
 ]);
 
@@ -115,4 +180,13 @@ declare module '@tanstack/react-router' {
 }
 
 /** Paths registered on the layout — single source of truth for nav metadata. */
-export type AppPath = '/' | '/processes' | '/config' | '/logs' | '/debug' | '/settings';
+export type AppPath =
+    | '/'
+    | '/processes'
+    | '/config'
+    | '/logs'
+    | '/debug'
+    | '/settings'
+    | '/mock/chat'
+    | '/mock/contacts'
+    | '/mock/events';

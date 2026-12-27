@@ -33,6 +33,8 @@ export default defineConfig({
         proxy: {
             '/api': { target: 'http://localhost:5099', changeOrigin: true, ws: true },
             '/avatar': { target: 'http://localhost:5099', changeOrigin: true },
+            '/mock-media': { target: 'http://localhost:5099', changeOrigin: true },
+            '/mock-avatar': { target: 'http://localhost:5099', changeOrigin: true },
         },
     },
     build: {

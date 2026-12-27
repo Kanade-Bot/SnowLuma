@@ -12,6 +12,7 @@ import { MessageComposer } from '@/components/debug/message-composer';
 import { LiveActivity } from '@/components/debug/live-activity';
 import { ApiBrowser } from '@/components/debug/api-browser';
 import { SkeletonSwap } from '@/components/interior/skeleton-swap';
+import { debugRoute } from '@/router';
 import { useApi } from '@/lib/api';
 import type { DebugActionDoc, QQInfo } from '@/types';
 
@@ -19,11 +20,13 @@ type Tab = 'tester' | 'compose' | 'activity' | 'api';
 
 export function DebugPage() {
     const api = useApi();
+    // `?conversation=` (a link from the mock chat) opens on the filtered feed.
+    const search = debugRoute.useSearch();
     const [accounts, setAccounts] = useState<QQInfo[]>([]);
     const [docs, setDocs] = useState<DebugActionDoc[]>([]);
     const [ready, setReady] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>('tester');
+    const [tab, setTab] = useState<Tab>(search.conversation ? 'activity' : 'tester');
     const [preset, setPreset] = useState<{ name: string; nonce: number } | undefined>();
 
     useEffect(() => {
@@ -127,7 +130,7 @@ export function DebugPage() {
                             <MessageComposer accounts={accounts} />
                         </div>
                         <div className={cn(tab !== 'activity' && 'hidden')}>
-                            <LiveActivity />
+                            <LiveActivity initialConversation={search.conversation} />
                         </div>
                         {tab === 'api' && <ApiBrowser docs={docs} onTry={tryAction} />}
                     </>

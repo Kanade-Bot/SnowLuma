@@ -77,10 +77,11 @@ import {
     reconcileLayoutItems,
     useLayout,
 } from '@/contexts/LayoutContext';
+import { useRuntimeMode } from '@/contexts/RuntimeModeContext';
 import { useActionFeedback } from '@/contexts/ActionFeedbackContext';
 import { useSession } from '@/contexts/SessionContext';
 import { useDesktopSidebar } from '@/hooks/use-media-query';
-import { NAV_ITEMS } from '@/components/layout/sidebar';
+import { navItemsForMode } from '@/components/layout/sidebar';
 import { TOPBAR_CATALOGUE } from '@/components/layout/top-bar';
 import { TotpPanel } from '@/components/settings/totp-panel';
 import { ChangePasswordDialog } from '@/components/change-password-dialog';
@@ -1368,6 +1369,7 @@ const TIME_FORMAT_OPTIONS: Opt<TimeFormat>[] = [
 function DataPanel() {
     const { appearance, setAppearance } = useTheme();
     const { pages, setPages } = useLayout();
+    const { mode } = useRuntimeMode();
     return (
         <div className="flex flex-col gap-5">
             <Group
@@ -1399,7 +1401,10 @@ function DataPanel() {
                 <SettingRow label="默认页面" layout="stack">
                     <Segmented
                         value={pages.defaultRoute}
-                        options={NAV_ITEMS.map((n) => ({ value: n.to as string, label: n.label }))}
+                        options={navItemsForMode(mode).map((n) => ({
+                            value: n.to as string,
+                            label: n.label,
+                        }))}
                         onChange={(defaultRoute) => setPages({ defaultRoute })}
                     />
                 </SettingRow>

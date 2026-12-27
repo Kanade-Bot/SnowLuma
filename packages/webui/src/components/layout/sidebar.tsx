@@ -6,6 +6,7 @@ import {
     GripVertical,
     LayoutDashboard,
     Lock,
+    MessageSquareDashed,
     Pin,
     PinOff,
     PlugZap,
@@ -21,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { APP_NAME, APP_VERSION } from '@/types';
 import { useAppState } from '@/contexts/AppStateContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { modeAllows, useRuntimeMode, type RuntimeMode } from '@/contexts/RuntimeModeContext';
 import { reconcileLayoutItems, useLayout } from '@/contexts/LayoutContext';
 import { useDesktopSidebar } from '@/hooks/use-media-query';
 import type { AppPath } from '@/router';
@@ -31,16 +33,47 @@ export interface NavItem {
     label: string;
     icon: typeof LayoutDashboard;
     description: string;
+    /** Runtime modes this entry applies to; absent means every mode. */
+    modes?: readonly RuntimeMode[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
     { to: '/', label: '总览', icon: LayoutDashboard, description: '主机与服务状态' },
-    { to: '/processes', label: '进程注入', icon: PlugZap, description: '加载 / 卸载 / 登录' },
+    {
+        to: '/processes',
+        label: '进程注入',
+        icon: PlugZap,
+        description: '加载 / 卸载 / 登录',
+        modes: ['real'],
+    },
     { to: '/config', label: '节点配置', icon: Settings, description: 'OneBot 协议端点' },
     { to: '/logs', label: '日志', icon: Terminal, description: '实时事件流' },
     { to: '/debug', label: '调试', icon: Bug, description: '测试台与实时活动' },
     { to: '/settings', label: '系统设置', icon: SlidersHorizontal, description: '主题与账号' },
+    {
+        to: '/mock/chat',
+        label: 'Mock 对话',
+        icon: MessageSquareDashed,
+        description: '扮演用户与 bot 对话',
+        modes: ['mock'],
+    },
 ];
+
+/** The nav entries that apply to the given runtime mode, in catalogue order. */
+export function navItemsForMode(mode: RuntimeMode): NavItem[] {
+    return NAV_ITEMS.filter((item) => modeAllows(mode, item.modes));
+}
+
+/** Nav metadata for a path: exact first, then the `/mock/…` family for its single entry. */
+export function navMetaForPath(
+    pathname: string,
+    items: readonly NavItem[] = NAV_ITEMS,
+): NavItem | undefined {
+    return (
+        items.find((item) => item.to === pathname) ??
+        items.find((item) => item.to === '/mock/chat' && pathname.startsWith('/mock/'))
+    );
+}
 
 // Anti-self-lock: these nav items can be reordered but never hidden.
 //   '/'        — hosts the 「编辑布局」 entry point; hiding it would strand the
@@ -113,19 +146,22 @@ export function Sidebar({ collapsed = false, onItemClick }: SidebarProps) {
     const { updateInfo } = useAppState();
     const { navItems, setNavItems, editing, setEditing } = useLayout();
     const { appearance, setAppearance } = useTheme();
+    const { mode } = useRuntimeMode();
     const isDesktop = useDesktopSidebar();
     const pinned = appearance.sidebarPinned;
 
     // Full reconciled nav (incl. hidden) — pinned forced visible, forward-compat.
+    // Entries for another runtime mode are left out entirely.
+    const modeItems = navItemsForMode(mode);
     const reconciled = reconcileLayoutItems(
         navItems,
-        NAV_ITEMS.map((i) => i.to),
+        modeItems.map((i) => i.to),
         PINNED_NAV,
     );
     // View mode: configured order, hidden removed.
     const orderedNav = reconciled
         .filter((i) => i.visible)
-        .map((i) => NAV_ITEMS.find((n) => n.to === i.id))
+        .map((i) => modeItems.find((n) => n.to === i.id))
         .filter((n): n is NavItem => !!n);
 
     const reorderNav = (ids: string[]) => {
@@ -191,7 +227,7 @@ export function Sidebar({ collapsed = false, onItemClick }: SidebarProps) {
                             className="flex flex-col gap-1"
                         >
                             {reconciled.map((item) => {
-                                const meta = NAV_ITEMS.find((n) => n.to === item.id);
+                                const meta = modeItems.find((n) => n.to === item.id);
 
                                 if (!meta) {
                                     return null;
@@ -211,7 +247,10 @@ export function Sidebar({ collapsed = false, onItemClick }: SidebarProps) {
                 ) : (
                     <nav data-collapsed={collapsed} className="flex flex-col gap-1 px-2 py-2">
                         {orderedNav.map(({ to, label, icon: Icon, description }) => {
-                            const isActive = pathname === to;
+                            // The single mock entry also covers its sibling pages.
+                            const isActive =
+                                pathname === to ||
+                                (to === '/mock/chat' && pathname.startsWith('/mock/'));
                             return (
                                 <Link
                                     key={to}

@@ -49,6 +49,7 @@ import {
 import { localStorageTokenStore } from './token-store';
 import { readSseJson } from './sse';
 import { WEBUI_SESSION_HEADER, webuiSessionHeaders } from './session-headers';
+import { createMockClient } from './mock-client';
 
 const DEFAULT_TOKEN_KEY = 'snowluma_token';
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -114,11 +115,22 @@ class HttpApiClient implements ApiClient {
     readonly debug: ApiClient['debug'];
     readonly agreements: ApiClient['agreements'];
     readonly totp: ApiClient['totp'];
+    readonly mock: ApiClient['mock'];
 
     constructor(opts: CreateApiClientOptions = {}) {
         this.tokenStore = opts.tokenStore ?? localStorageTokenStore(DEFAULT_TOKEN_KEY);
         this.currentToken = this.tokenStore.load();
         this.onUnauthorized = opts.onUnauthorized;
+
+        this.mock = createMockClient({
+            json: (method, url, body) =>
+                this.fetchJson(url, {
+                    method,
+                    body: body === undefined ? undefined : JSON.stringify(body),
+                }),
+            stream: (path, onMessage, onStatus) => this.openSseChannel(path, onMessage, onStatus),
+            upload: (url, form, options) => this.uploadForm(url, form, options),
+        });
 
         this.processes = {
             list: () =>
@@ -1059,6 +1071,69 @@ class HttpApiClient implements ApiClient {
                 xhr.onabort = () => reject(new ApiError(0, '上传已取消'));
                 signal?.addEventListener('abort', onAbort, { once: true });
                 xhr.send(file);
+            });
+        } finally {
+            signal?.removeEventListener('abort', onAbort);
+            xhr.onload = null;
+            xhr.onerror = null;
+            xhr.onabort = null;
+            xhr.upload.onprogress = null;
+        }
+    }
+
+    /** Multipart upload with progress; every settlement releases its abort listener. */
+    private async uploadForm<T>(
+        url: string,
+        form: FormData,
+        opts?: { onProgress?: (ratio: number) => void; signal?: AbortSignal },
+    ): Promise<T> {
+        const signal = opts?.signal;
+
+        if (signal?.aborted) {
+            throw new ApiError(0, '上传已取消');
+        }
+
+        const token = this.currentToken;
+        const xhr = new XMLHttpRequest();
+        const onAbort = () => xhr.abort();
+
+        try {
+            return await new Promise<T>((resolve, reject) => {
+                xhr.open('POST', url);
+
+                if (token) {
+                    xhr.setRequestHeader(WEBUI_SESSION_HEADER, token);
+                }
+
+                xhr.responseType = 'json';
+
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable) {
+                        opts?.onProgress?.(event.loaded / event.total);
+                    }
+                };
+
+                xhr.onload = () => {
+                    if (xhr.status === 401) {
+                        this.expireSession(token);
+                        reject(new ApiError(401, '未授权'));
+                        return;
+                    }
+
+                    const body = xhr.response as
+                        (T & { success?: boolean; message?: string }) | null;
+
+                    if (xhr.status >= 200 && xhr.status < 300 && body && typeof body === 'object') {
+                        resolve(body);
+                    } else {
+                        reject(new ApiError(xhr.status, body?.message || '上传失败'));
+                    }
+                };
+
+                xhr.onerror = () => reject(new ApiError(0, '上传网络错误'));
+                xhr.onabort = () => reject(new ApiError(0, '上传已取消'));
+                signal?.addEventListener('abort', onAbort, { once: true });
+                xhr.send(form);
             });
         } finally {
             signal?.removeEventListener('abort', onAbort);
