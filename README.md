@@ -70,6 +70,7 @@ OneBot v11 · WebUI · SDK · MCP
 | 部署（Docker / Windows） | [部署指南](https://snowluma.github.io/zh/docs/guide/deploy) |
 | TypeScript SDK | [`packages/sdk/README.md`](packages/sdk/README.md) |
 | MCP | [`packages/mcp/README.md`](packages/mcp/README.md) |
+| 无 QQ 调试（Mock OneBot） | [`docs/mock-onebot.md`](docs/mock-onebot.md) |
 
 JSON 消息段接受标准的 `data.data` 字符串，也兼容 `data.data` 非数组对象和 `{ type: "json", data: "..." }` 简写；`data` 必填，最终内容必须是 JSON 对象。
 
