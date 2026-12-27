@@ -3,7 +3,11 @@ import { Hono } from 'hono';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { registerStaticFrontend } from '../src/webui/static-frontend';
+import {
+    describeStaticRoot,
+    registerStaticFrontend,
+    resolveStaticRoot,
+} from '../src/webui/static-frontend';
 
 let root: string;
 const html = '<!doctype html><html><head><title>SnowLuma</title></head><body>app</body></html>';
@@ -75,4 +79,52 @@ describe('runtime target document delivery', () => {
             expect(await response.text()).toBe('window.encodedAsset = true;');
         },
     );
+});
+
+describe('static root resolution', () => {
+    // `root` is created per test by the hook above, so paths are derived lazily.
+    const bundled = () => path.join(root, 'bundle-client');
+    const devBuild = () => path.join(root, 'dist-client');
+    const resolve = (devWebui: boolean) =>
+        resolveStaticRoot({ bundled: bundled(), devBuild: devBuild(), devWebui });
+
+    const build = (dir: string, content = html) => {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(path.join(dir, 'index.html'), content);
+    };
+
+    it('serves the bundled client whenever it exists, with or without the dev flag', () => {
+        build(bundled());
+        build(devBuild(), '<html>stale</html>');
+
+        for (const devWebui of [false, true]) {
+            expect(resolve(devWebui)).toMatchObject({ root: bundled(), source: 'bundled' });
+        }
+
+        expect(resolve(true).builtAt).toBeInstanceOf(Date);
+    });
+
+    it('falls back to the Vite build output only in a dev run', () => {
+        build(devBuild());
+
+        expect(resolve(true)).toMatchObject({ root: devBuild(), source: 'dev-build' });
+        expect(resolve(false)).toMatchObject({ root: bundled(), source: 'missing' });
+    });
+
+    it('keeps pointing at the bundled path when nothing was built', () => {
+        expect(resolve(true)).toEqual({ root: bundled(), source: 'missing', builtAt: null });
+    });
+
+    it('describes only the cases a developer can act on', () => {
+        build(devBuild());
+        const devBuildRoot = resolve(true);
+
+        expect(describeStaticRoot(resolve(false))).toContain('pnpm --filter webui build');
+        expect(describeStaticRoot(devBuildRoot)).toContain(devBuild());
+        expect(describeStaticRoot(devBuildRoot)).toContain('pnpm dev:web');
+
+        build(bundled());
+
+        expect(describeStaticRoot(resolve(true))).toBeNull();
+    });
 });

@@ -1,7 +1,7 @@
 import { APP_VERSION } from '@snowluma/common/version';
 import { serve } from '@hono/node-server';
 import { resolveWebuiTarget } from '@snowluma/common/webui-target';
-import { registerStaticFrontend } from './static-frontend';
+import { describeStaticRoot, registerStaticFrontend, resolveStaticRoot } from './static-frontend';
 import type { HookManager, HookProcessInfo } from '@snowluma/bridge';
 import { getRuntimeIntegrity, hasLowProcessIntegrity } from '@snowluma/bridge';
 import {
@@ -2294,9 +2294,21 @@ export async function initWebUI(
 
     // ─── Static frontend ─────────────────────────────────────────────────────
     // Build path is relative to the bundled / dev __dirname. SPA fallback to
-    // index.html so client-side routes (if any) keep working.
-    const staticRoot = path.resolve(__dirname, 'client');
-    registerStaticFrontend(app, staticRoot, webuiTarget);
+    // index.html so client-side routes (if any) keep working. Sources have no
+    // bundle there; a dev run (`SNOWLUMA_DEV_WEBUI=1`) picks up the Vite build
+    // output at the monorepo root instead, a path that does not exist in a release.
+    const staticRoot = resolveStaticRoot({
+        bundled: path.resolve(__dirname, 'client'),
+        devBuild: path.resolve(__dirname, '../../../../dist/client'),
+        devWebui: process.env.SNOWLUMA_DEV_WEBUI === '1',
+    });
+    const staticRootNotice = describeStaticRoot(staticRoot);
+
+    if (staticRootNotice) {
+        log.warn(staticRootNotice);
+    }
+
+    registerStaticFrontend(app, staticRoot.root, webuiTarget);
 
     const finalPort = await findAvailablePort(desiredPort, { host });
 
