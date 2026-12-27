@@ -76,7 +76,7 @@ JSON 消息段接受标准的 `data.data` 字符串，也兼容 `data.data` 非�
 
 ## 开发
 
-需要 Node.js 24+ 与 pnpm 11.25.0，日常开发基于 `dev` 分支：
+需要 Node.js 24+ 与 pnpm 12.31.0，日常开发基于 `dev` 分支：
 
 ```bash
 git clone https://github.com/SnowLuma/SnowLuma.git

@@ -38,3 +38,8 @@ allowBuilds:
 
 # Core and OneBot deliberately share interface types.
 ignoreWorkspaceCycles: true
+
+# General pnpm settings live here since pnpm 12; .npmrc only carries the registry.
+autoInstallPeers: true
+strictPeerDependencies: false
+engineStrict: true
