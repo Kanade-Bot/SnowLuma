@@ -7,7 +7,7 @@ catalog:
   typescript: ~6.0.3
 
 overrides:
-  'tar': ^7.5.13
+  'tar@<8.0.2': ^8.0.2
   'esbuild@<0.28.1': ^0.28.1
   '@babel/core@<7.29.6': ^7.29.6
   'qs@<=6.16.0': ^6.16.1
@@ -24,7 +24,8 @@ overrides:
   'baseline-browser-mapping@<2.11.0': 2.11.0
   'figlet@<1.11.3': 1.11.3
   'seroval@<1.6.11': 1.6.11
-  'minimatch@<11.0.3': 11.0.3
+  'minimatch@<11.0.10': 11.0.10
+  'semver@<6.3.2': ^6.3.2
   'source-map-js@<1.2.2': 1.2.2
   'proxy-addr@<2.0.8': 2.0.8
   'zod@>=4.0.0 <4.6.6': ^4.6.6

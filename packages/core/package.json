@@ -51,7 +51,7 @@
     "@snowluma/websocket": "workspace:*",
     "fflate": "^0.8.4",
     "otpauth": "^9.6.0",
-    "tar": "^7.5.22"
+    "tar": "^8.2.1"
   },
   "devDependencies": {
     "@hono/node-server": "^2.2.0",
