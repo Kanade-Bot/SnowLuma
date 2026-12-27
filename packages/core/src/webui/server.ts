@@ -79,7 +79,7 @@ import { restoreBackup, RestoreTransactionError, type RestorePhase } from './res
 import { collectActionDocs, collectCategories } from '@snowluma/onebot/action-docs';
 import { createFramePusher } from './debug-stream';
 import { buildStreamInvokeResponse, streamUploadToDisk } from './debug-tools';
-import { sseResponse as createSseResponse } from './sse-response';
+import { sseResponse as createSseResponse, type SseChannel } from './sse-response';
 import { bindStateStream } from './state-stream';
 import type { StateBus, StateResource } from './state-bus';
 import { createConnectionPoller } from './connection-diff-loop';
@@ -623,19 +623,31 @@ const CACHED_DISTRO = (() => {
 })();
 const CACHED_ARCH_LABEL = normalizeArch(os.arch());
 
+/** Builds an SSE response tied to the client request and the WebUI shutdown. */
+export type WebuiSseResponse = (c: Context, start: (channel: SseChannel) => void) => Response;
+
+export interface WebuiListener {
+    host?: string;
+    tlsEnabled?: boolean;
+    trustProxy?: string;
+    stateBus?: StateBus;
+    restart?: () => void;
+    updateRoot?: string;
+    /**
+     * Registers additional routes (e.g. the mock runtime). Runs after every
+     * built-in `/api` route — so mounted `/api/*` paths sit behind the auth
+     * middleware — and before the static SPA fallback, so paths outside
+     * `/api` must handle their own 404s.
+     */
+    routes?: (app: Hono, helpers: { sseResponse: WebuiSseResponse }) => void;
+}
+
 export async function initWebUI(
     desiredPort: number = 5099,
     oneBotManager: OneBotManager,
     hookManager?: HookManager,
     notificationManager?: NotificationManager,
-    listener: {
-        host?: string;
-        tlsEnabled?: boolean;
-        trustProxy?: string;
-        stateBus?: StateBus;
-        restart?: () => void;
-        updateRoot?: string;
-    } = {},
+    listener: WebuiListener = {},
 ): Promise<{ port: number; stop: () => Promise<void> }> {
     const webuiTarget = resolveWebuiTarget(process.env.SNOWLUMA_WEBUI_TARGET);
 
@@ -2277,6 +2289,8 @@ export async function initWebUI(
             return c.json({ success: false, message: '删除图片失败' }, 500);
         }
     });
+
+    listener.routes?.(app, { sseResponse });
 
     // ─── Static frontend ─────────────────────────────────────────────────────
     // Build path is relative to the bundled / dev __dirname. SPA fallback to

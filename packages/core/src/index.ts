@@ -17,10 +17,11 @@ import {
 import { workerData } from 'node:worker_threads';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { installShutdown, startWebUI } from './app-lifecycle';
 import { BridgeManager } from './bridge/manager';
+import { isMockModeEnabled, runMockMode } from './mock';
 import { createNotificationManager } from './notifications/manager';
 import { createStateWiring } from './webui/state-wiring';
-import { initWebUI } from './webui/server';
 import { bindSystemFaceCatalog } from './sys-face-catalog';
 import { logRuntimeIntegrity } from './runtime-integrity-log';
 import { RESTART_EXIT_CODE, runApplication } from './update/startup';
@@ -50,6 +51,11 @@ function installProcessGuards(): void {
 }
 
 async function main() {
+    if (isMockModeEnabled()) {
+        await runMockMode();
+        return;
+    }
+
     const runtimeConfig = loadRuntimeConfig();
     await configureFileTransport({
         maxTotalMb: runtimeConfig.logMaxTotalMb ?? DEFAULT_LOG_MAX_TOTAL_MB,
@@ -105,13 +111,13 @@ async function main() {
         (typeof __BUILD_WEBUI__ !== 'undefined' && __BUILD_WEBUI__) ||
         process.env.SNOWLUMA_DEV_WEBUI === '1'
     ) {
-        try {
-            const started = await initWebUI(
-                runtimeConfig.webuiPort || 5099,
+        stopWebUI = (
+            await startWebUI({
+                port: runtimeConfig.webuiPort || 5099,
                 oneBotManager,
                 hookManager,
                 notificationManager,
-                {
+                listener: {
                     host: runtimeConfig.webuiHost,
                     tlsEnabled: runtimeConfig.webuiTls?.enabled,
                     trustProxy: runtimeConfig.trustProxy,
@@ -121,113 +127,30 @@ async function main() {
                         void shutdown('update', RESTART_EXIT_CODE);
                     },
                 },
-            );
-            stopWebUI = started.stop;
-        } catch (err) {
-            log.error('Failed to start WebUI: ', err);
-        }
+            })
+        )?.stop;
     }
 
     // Graceful shutdown: dispose managers, await log flush, then exit.
     // SIGINT (Ctrl-C) and SIGTERM (Docker/systemd) take the same path.
-    let shutdownStarted = false;
-
-    const shutdown = async (signal: string, requestedExitCode = 0) => {
-        if (shutdownStarted) {
-            return;
-        }
-
-        shutdownStarted = true;
-        log.warn(`Shutting down (${signal})...`);
-        let exitCode = requestedExitCode;
-
-        try {
-            await oneBotManager.dispose();
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'OneBot shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
-        try {
-            notificationManager.dispose();
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'notification shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
-        try {
-            if (stopWebUI) {
-                await stopWebUI();
-            }
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'WebUI shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
+    const shutdown = installShutdown([
+        { label: 'OneBot shutdown failed', run: () => oneBotManager.dispose() },
+        { label: 'notification shutdown failed', run: () => notificationManager.dispose() },
+        {
+            label: 'WebUI shutdown failed',
+            run: async () => {
+                if (stopWebUI) {
+                    await stopWebUI();
+                }
+            },
+        },
         // Observers go deaf before Hook teardown. Hook dispose then emits the
         // same disconnected → PID detach → Bridge closed path as a live drop;
         // those closed edges must not look like a runtime offline.
-        try {
-            stateWiring.dispose();
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'state wiring shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
-        try {
-            hookManager.dispose();
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'hook shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
-        try {
-            await bridgeManager.dispose();
-        } catch (error) {
-            exitCode = 1;
-            log.error(
-                'bridge shutdown failed: %s',
-                error instanceof Error ? (error.stack ?? error.message) : String(error),
-            );
-        }
-
-        await closeLogger();
-        process.exit(exitCode);
-    };
-
-    process.on('SIGINT', () => {
-        void shutdown('SIGINT');
-    });
-    process.on('SIGTERM', () => {
-        void shutdown('SIGTERM');
-    });
-
-    if (process.send) {
-        process.on('message', (message) => {
-            if (message === 'shutdown') {
-                void shutdown('launcher');
-            }
-        });
-        process.on('disconnect', () => {
-            void shutdown('launcher disconnected');
-        });
-        process.send('ready');
-    }
+        { label: 'state wiring shutdown failed', run: () => stateWiring.dispose() },
+        { label: 'hook shutdown failed', run: () => hookManager.dispose() },
+        { label: 'bridge shutdown failed', run: () => bridgeManager.dispose() },
+    ]);
 }
 
 function resolveAutoLoad(fromConfig: boolean | undefined): boolean {

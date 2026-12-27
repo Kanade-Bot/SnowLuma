@@ -15,6 +15,8 @@ dist/
 # IdentityService during tests) — not just the root /data/
 **/data/
 logs/
+# QQ-less mock mode keeps its config/, data/ and logs/ here (SNOWLUMA_MOCK_HOME)
+mock-home/
 
 # macOS metadata
 .DS_Store

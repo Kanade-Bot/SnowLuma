@@ -36,6 +36,7 @@
     "build": "vite build",
     "build:all": "cross-env BUILD_WEBUI=true pnpm build",
     "dev": "tsx src/index.ts",
+    "dev:mock": "cross-env SNOWLUMA_MOCK=1 SNOWLUMA_DEV_WEBUI=1 tsx src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
